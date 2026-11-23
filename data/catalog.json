@@ -1,0 +1,16 @@
+{
+  "version": "2026-11-10.1",
+  "description": "可编辑的基础动作观察编排示例。不是个体训练处方；按本人已有方案修改后确认。",
+  "exercises": [
+    {"id":"squat","name":"深蹲","group":"下肢","equipment":["none","dumbbell","gym"],"instructions":["选择自己熟悉的深蹲动作；使用已有训练方案的负荷。","本页记录组次与完成情况，视频统计二维可见动作周期。"],"capture":["身体侧面朝向镜头，固定机位，髋、膝、踝完整入镜。","画面仅保留一人，避开镜面反射和遮挡。"],"source":{"title":"MMPose / RTMPose：人体关键点能力","url":"https://github.com/open-mmlab/mmpose"}},
+    {"id":"pushup","name":"俯卧撑","group":"上肢","equipment":["none","gym"],"instructions":["使用本人熟悉的俯卧撑方式与已有方案。","完整记录起始、下降与回程；本页不依据次数判断动作标准。"],"capture":["从身体侧面拍摄，肩、肘、腕与躯干完整可见。","手臂伸展和回程时均不要移出画面。"],"source":{"title":"Good-GYM：训练动作观察参考","url":"https://github.com/yo-WASSUP/Good-GYM"}},
+    {"id":"bicep_curl","name":"哑铃弯举","group":"手臂","equipment":["none","dumbbell","gym"],"instructions":["屈肘抬起前臂，随后缓慢回到起始位置。","一般动作教育可参考掌心向上、手腕平直、肘部靠近身体；负荷与训练量按本人已确认方案。"],"capture":["从侧前方拍摄，肩、肘、腕完整入镜。","选择身体本人的左侧或右侧进行观察。"],"source":{"title":"Mayo Clinic：Biceps curl","url":"https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675"}},
+    {"id":"lateral_raise","name":"侧平举","group":"肩部","equipment":["none","dumbbell","gym"],"instructions":["选择本人熟悉的侧平举动作，保持原有训练负荷。","本页观察手臂抬起与回落的可见周期，不自动评价肩部功能。"],"capture":["正面拍摄，髋、肩、肘完整入镜。","双臂抬起时不要出画面。"],"source":{"title":"Good-GYM：多动作配置参考","url":"https://github.com/yo-WASSUP/Good-GYM"}},
+    {"id":"overhead_press","name":"肩上推举","group":"肩部","equipment":["none","dumbbell","gym"],"instructions":["使用本人熟悉的肩上推举方式和已有方案。","本页记录完成情况与二维观察，不根据角度提供进阶或负重建议。"],"capture":["侧前方拍摄，髋、肩、肘清晰可见。","举过头顶时手臂仍需在画面内，机位固定。"],"source":{"title":"Good-GYM：多动作配置参考","url":"https://github.com/yo-WASSUP/Good-GYM"}}
+  ],
+  "templates": [
+    {"id":"bodyweight","title":"自重基础 · 双动作","description":"深蹲与俯卧撑的可编辑编排示例；填写自己已有方案的组次。","kind":"editable-example","equipment":["none","gym"],"exercises":[{"exercise":"squat","name":"深蹲","sets":1,"reps":0,"weight":0},{"exercise":"pushup","name":"俯卧撑","sets":1,"reps":0,"weight":0}]},
+    {"id":"dumbbell","title":"哑铃上肢 · 三动作","description":"弯举、侧平举与推举的编排示例；不由系统指定负荷。","kind":"editable-example","equipment":["dumbbell","gym"],"exercises":[{"exercise":"bicep_curl","name":"哑铃弯举","sets":1,"reps":0,"weight":0},{"exercise":"lateral_raise","name":"侧平举","sets":1,"reps":0,"weight":0},{"exercise":"overhead_press","name":"肩上推举","sets":1,"reps":0,"weight":0}]},
+    {"id":"mixed","title":"自主训练 · 混合编排","description":"下肢与上肢动作组合示例；按本人已有训练内容修改。","kind":"editable-example","equipment":["none","dumbbell","gym"],"exercises":[{"exercise":"squat","name":"深蹲","sets":1,"reps":0,"weight":0},{"exercise":"bicep_curl","name":"哑铃弯举","sets":1,"reps":0,"weight":0},{"exercise":"lateral_raise","name":"侧平举","sets":1,"reps":0,"weight":0}]}
+  ]
+}

@@ -1,0 +1,316 @@
+{
+  "version": "2026-11-23.1",
+  "method": "按动作与主题过滤，再用中英词项BM25排序；检索增强生成，不是向量检索",
+  "cards": [
+    {
+      "id": "mayo-squat",
+      "english": {
+        "title": "Mayo Clinic | Squat exercise",
+        "version": "mayo-squat-en-v2",
+        "text": "A squat involves lowering smoothly and returning to standing. On the way down, keep the knees centered over the feet and avoid letting them roll inward or outward. Keep the back in a neutral position."
+      },
+      "title": "Mayo Clinic｜深蹲动作说明",
+      "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+      "text": "深蹲通过髋、膝和踝的协同屈伸完成下降与回升。一般动作教育强调躯干保持自然姿态、膝盖随脚的方向移动，以及平稳可控地完成动作；二维视频不能直接证明这些要求已经满足。",
+      "keywords": [
+        "深蹲",
+        "squat",
+        "膝盖",
+        "膝",
+        "脚",
+        "下蹲",
+        "躯干",
+        "膝内扣"
+      ],
+      "exercises": [
+        "squat"
+      ],
+      "topic": "movement",
+      "kind": "external",
+      "equipment": [],
+      "checkedAt": "2026-11-10",
+      "scope": "普通成年人一般健身教育；不据此判定本人训练适用性、处方或康复结论。"
+    },
+    {
+      "id": "mayo-pushup",
+      "english": {
+        "title": "Mayo Clinic | Modified push-up",
+        "version": "mayo-pushup-en-v1",
+        "text": "In a modified push-up, keep the body aligned from the head to the knees. Bend the elbows to lower under control, then push back to the starting position. The supported position differs from a standard push-up."
+      },
+      "title": "Mayo Clinic｜俯卧撑及其变式",
+      "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+      "text": "俯卧撑属于自重抗阻动作。一般动作教育强调身体平稳、躯干维持直线、屈肘下降后再推起；不同支撑方式属于不同变式，不能用一种变式的视频计数规则推断所有变式的动作表现。",
+      "keywords": [
+        "俯卧撑",
+        "pushup",
+        "push-up",
+        "撑",
+        "塌腰",
+        "肘",
+        "变式"
+      ],
+      "exercises": [
+        "pushup"
+      ],
+      "topic": "movement",
+      "kind": "external",
+      "equipment": [],
+      "checkedAt": "2026-11-10",
+      "scope": "普通成年人一般健身教育；不据此判定本人训练适用性、处方或康复结论。"
+    },
+    {
+      "id": "mayo-curl",
+      "english": {
+        "title": "Mayo Clinic | Biceps curl",
+        "version": "mayo-curl-en-v1",
+        "equipment": ["dumbbell", "gym"],
+        "text": "In a dumbbell biceps curl, keep the wrist straight while bending the elbow and controlling the return to the starting position. The upper arm stays near the body. These are general technique cues."
+      },
+      "title": "Mayo Clinic｜哑铃弯举动作说明",
+      "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675",
+      "text": "弯举通过屈肘抬起前臂，再缓慢回落完成动作。一般动作教育提示上臂靠近身体、手腕保持平直、避免依赖摆动。Mayo说明屈肘时同时弯腕会影响对肱二头肌的训练并可能使肘部受伤；这属于一般风险提示，不判断本人是否存在损伤。动作计数不能证明肌肉发力或动作合格。",
+      "keywords": [
+        "弯举",
+        "bicep",
+        "curl",
+        "手腕",
+        "肘",
+        "摆动",
+        "上臂"
+      ],
+      "exercises": [
+        "bicep_curl"
+      ],
+      "topic": "movement",
+      "kind": "external",
+      "equipment": [],
+      "checkedAt": "2026-11-10",
+      "scope": "普通成年人一般健身教育；不据此判定本人训练适用性、处方或康复结论。"
+    },
+    {
+      "id": "ace-lateral",
+      "title": "ACE｜哑铃侧平举动作说明",
+      "url": "https://www.acefitness.org/resources/everyone/exercise-library/26/lateral-raise/",
+      "text": "侧平举从身体两侧抬起手臂，再受控回落。一般教育强调躯干保持稳定、手腕中立和上臂与肘部协调移动；具体活动范围应以本人已确认的方案和能力为准，视频投影角不等于个体活动度标准。",
+      "keywords": [
+        "侧平举",
+        "lateral",
+        "raise",
+        "肩",
+        "耸肩",
+        "上臂",
+        "手腕"
+      ],
+      "exercises": [
+        "lateral_raise"
+      ],
+      "topic": "movement",
+      "kind": "external",
+      "equipment": [
+        "dumbbell",
+        "gym"
+      ],
+      "checkedAt": "2026-11-10",
+      "scope": "普通成年人一般健身教育；不据此判定本人训练适用性、处方或康复结论。"
+    },
+    {
+      "id": "ace-overhead",
+      "title": "ACE｜坐姿哑铃肩上推举",
+      "url": "https://www.acefitness.org/resources/everyone/exercise-library/45/seated-overhead-press/",
+      "text": "肩上推举包含向上推起与受控下降。坐姿哑铃推举的一般教育强调稳定支撑、躯干与手腕保持自然位置，以及避免借助腰背过度反弓。坐姿资料不能直接证明站姿或其他器械的个体适用性。",
+      "keywords": [
+        "推举",
+        "overhead",
+        "press",
+        "肩上",
+        "腰背",
+        "腰",
+        "手腕"
+      ],
+      "exercises": [
+        "overhead_press"
+      ],
+      "topic": "movement",
+      "kind": "external",
+      "equipment": [
+        "dumbbell",
+        "gym"
+      ],
+      "checkedAt": "2026-11-10",
+      "scope": "普通成年人一般健身教育；不据此判定本人训练适用性、处方或康复结论。"
+    },
+    {
+      "id": "nhs-strength",
+      "english": {
+        "title": "NHS | How to improve your strength and flexibility",
+        "version": "nhs-strength-en-v1",
+        "text": "A strength exercise makes muscles work harder than usual. Examples include lifting weights and exercises that use body weight. The choice of activity depends on individual capability and circumstances."
+      },
+      "title": "NHS｜力量与柔韧性的一般概念",
+      "url": "https://www.nhs.uk/live-well/exercise/how-to-improve-strength-flexibility/",
+      "text": "力量练习使肌肉承担比日常更多的负荷。选择活动应考虑个人能力和健康情况，逐步形成习惯；本产品中填写的重量、组次和可用时间是本人确认的记录，并非系统评估后的训练处方。",
+      "keywords": [
+        "力量",
+        "strength",
+        "负荷",
+        "负重",
+        "目标",
+        "习惯",
+        "新手",
+        "开始",
+        "器械"
+      ],
+      "exercises": [],
+      "topic": "habit",
+      "kind": "external",
+      "equipment": [],
+      "checkedAt": "2026-11-10",
+      "scope": "普通成年人一般健身教育；不据此判定本人训练适用性、处方或康复结论。"
+    },
+    {
+      "id": "cdc-track",
+      "title": "CDC｜把活动加入日常生活",
+      "url": "https://www.cdc.gov/physical-activity-basics/adding-adults/index.html",
+      "text": "活动记录可帮助回顾实际参与情况和日常习惯。一次训练的完成记录与长期变化是不同信息；本产品将实际完成情况、本人感受和视频观察分开保存，以便回顾。",
+      "keywords": [
+        "记录",
+        "完成",
+        "总结",
+        "反馈",
+        "感受",
+        "目标",
+        "习惯",
+        "历史"
+      ],
+      "exercises": [],
+      "topic": "feedback",
+      "kind": "external",
+      "equipment": [],
+      "checkedAt": "2026-11-10",
+      "scope": "普通成年人一般健身教育；不据此判定本人训练适用性、处方或康复结论。"
+    },
+    {
+      "id": "lf-capture",
+      "title": "AI Coach｜手机拍摄规范",
+      "url": "",
+      "text": "使用固定机位，单人入镜，选择身体本人的左侧或右侧。深蹲应清楚拍到髋、膝、踝；俯卧撑与弯举需清楚拍到肩、肘、腕；侧平举和推举需让髋、肩、肘可见。上传0.3–45秒、60MiB内的视频，录制结束后分析，不是实时纠错。",
+      "keywords": [
+        "拍摄",
+        "上传",
+        "视频",
+        "录制",
+        "机位",
+        "左侧",
+        "右侧",
+        "遮挡",
+        "侧面",
+        "相机"
+      ],
+      "exercises": [],
+      "topic": "product",
+      "kind": "product",
+      "equipment": [],
+      "checkedAt": "2026-11-10",
+      "scope": "本产品实现与观察范围说明；不代表外部机构验证。"
+    },
+    {
+      "id": "lf-count",
+      "title": "AI Coach｜动作观察与计数范围",
+      "url": "",
+      "text": "视觉模型输出二维关键点及置信度，由独立规则计算可见动作周期和节奏。只有满足可见性、连续性和动作规则的周期才计入；遮挡可能漏计。识别不足返回无法判断而不是零。原始观察与本人核对次数分别保留，不能把两者当成两次训练相加。",
+      "keywords": [
+        "计数",
+        "次数",
+        "识别",
+        "准确",
+        "漏计",
+        "骨架",
+        "为什么",
+        "观察",
+        "结果",
+        "模型"
+      ],
+      "exercises": [],
+      "topic": "product",
+      "kind": "product",
+      "equipment": [],
+      "checkedAt": "2026-11-10",
+      "scope": "本产品实现与观察范围说明；不代表外部机构验证。"
+    },
+    {
+      "id": "lf-projection",
+      "title": "AI Coach｜二维投影角与力线",
+      "url": "",
+      "text": "普通单手机视频呈现二维投影。画面关节角度会受到机位、遮挡和透视影响，不能直接得到真实三维关节角度、受力方向、关节负荷、肌肉发力或医学力线结论。可以回放核对可见运动轨迹，必要时交由合适的专业人员结合更多信息判断。",
+      "keywords": [
+        "力线",
+        "受力",
+        "角度",
+        "投影",
+        "关节",
+        "发力",
+        "内扣",
+        "外翻",
+        "标准",
+        "正确",
+        "负荷",
+        "损伤"
+      ],
+      "exercises": [],
+      "topic": "product",
+      "kind": "product",
+      "equipment": [],
+      "checkedAt": "2026-11-10",
+      "scope": "本产品实现与观察范围说明；不代表外部机构验证。"
+    },
+    {
+      "id": "lf-session",
+      "title": "AI Coach｜训练会话与记录",
+      "url": "",
+      "text": "训练会话记录的是本次确认的动作与组次、逐组实际完成、关联视频、练后感受和总结。视频分析不自动将一组标为完成。暂停可以继续；结束后填写反馈，主观费力程度未评估时保持空值。模板只是可编辑的编排示例，需要本人按已有方案确认。",
+      "keywords": [
+        "开始",
+        "训练",
+        "暂停",
+        "继续",
+        "完成",
+        "结束",
+        "保存",
+        "组",
+        "模板",
+        "重量"
+      ],
+      "exercises": [],
+      "topic": "product",
+      "kind": "product",
+      "equipment": [],
+      "checkedAt": "2026-11-10",
+      "scope": "本产品实现与观察范围说明；不代表外部机构验证。"
+    },
+    {
+      "id": "lf-review",
+      "title": "AI Coach｜问题复核与数据",
+      "url": "",
+      "text": "用户可以报告回答、计数、分析、上传或记录问题；是否允许关联材料由用户明确选择。复核页面供本体验空间的操作者演示处理与记录结论，未接入外部专业审核团队。提交不等于已完成审核，确认材料后才改变状态。用户可分别删除视频与训练记录、导出结构化数据。",
+      "keywords": [
+        "问题",
+        "复核",
+        "审核",
+        "人工",
+        "不准确",
+        "错误",
+        "隐私",
+        "删除",
+        "导出",
+        "材料"
+      ],
+      "exercises": [],
+      "topic": "product",
+      "kind": "product",
+      "equipment": [],
+      "checkedAt": "2026-11-10",
+      "scope": "本产品实现与观察范围说明；不代表外部机构验证。"
+    }
+  ]
+}

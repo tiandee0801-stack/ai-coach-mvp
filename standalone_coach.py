@@ -1,0 +1,253 @@
+"""Rules and optional local model explanation for an independent English consultation."""
+
+import json
+from pathlib import Path
+import re
+import time
+
+from coach_service import CoachServiceError, read_cards
+import english_coach as english
+
+
+PROMPT_VERSION = 'life-coach-standalone-en-v2'
+KNOWLEDGE_PATH = Path(__file__).with_name('data') / 'standalone-knowledge.json'
+STARTER = re.compile(r"\b(?:where (?:do i |should i |to )?start|how (?:do i |should i |to )?(?:get started|start)|"
+                     r"get (?:me |moving|started|active)|want to move|want to get active|first workout|"
+                     r"beginner workout|start (?:working out|exercising|training)|not sure what to|"
+                     r"what (?:kind of )?exercises? (?:should|can) i (?:try|do)|what can i do (?:at home|with)|"
+                     r"new to (?:exercise|training))\b")
+REVIEW = re.compile(r'\b(?:diagnos\w*|exercis\w* (?:restriction|limitation)s?|'
+                    r'fractur\w*|recent operation|postoperative|rehab\w*|'
+                    r'chest (?:pressure|pain)|shortness of breath|pins and needles|aching|aches|pregnan\w*|'
+                    r'heart condition|doctor (?:said|told me) (?:to avoid|not to))\b')
+SYMPTOM = r'(?:injur(?:y|ies)|symptoms?|restrictions?|(?:knee |back |shoulder |joint )?pain|discomfort|swelling|soreness)'
+NEGATED = re.compile(r"\b(?:no|without|never had|do not have|don't have)\s+(?:any |known |current )?" + SYMPTOM
+                     + r'(?:\s*(?:,|/|\bor\b|\band\b)\s*' + SYMPTOM + r')*\b')
+PERSONAL = re.compile(r'\b(?:for me personally|(?:give me|create|make|write) (?:an? |my )?(?:workout|exercise|training) plan|'
+                      r'set my (?:load|weight)|check my form|rate my form|can you see my form)\b')
+EQUIPMENT = {
+    'band': r'(?:resistance (?:bands?|tub(?:e|es|ing))|exercise bands?|bands?)',
+    'chair': r'(?:(?:sturdy|stable|solid) chair(?:s)?|chair(?:s)? without wheels)',
+    'dumbbell': r'dumbbells?',
+}
+MOVEMENTS = {**english.MOVEMENT_NAMES,
+             'band_row': r'\b(?:(?:resistance )?band rows?|seated rows?|rows? with (?:a |the )?band)\b',
+             'seated_twist': r'\b(?:seated (?:upper[ -]body )?twist|upper[ -]body twist)\b'}
+DIRECTION_DETAILS = {
+    'easy-movement': ('Easy movement', 'Find an equipment-free way to get moving.', 'cdc-walking',
+                      'Explain how walking fits as one example of getting moving without equipment.',
+                      'Walking is an equipment-free option. Start by choosing a clear place to walk.'),
+    'march-in-place': ('March in place', 'Explore a standing warm-up that stays in one spot.', 'nhs-spot-march',
+                       'Explain the arm position while stepping in place.',
+                       'If you have clear standing space, try the stepping-in-place cue.'),
+    'bodyweight-strength': ('Bodyweight strength', 'Explore one movement without weights.', 'mayo-squat',
+                            'Explain where the knees stay specifically while lowering in a bodyweight squat.',
+                            'This option uses your body weight. Start by looking at knee position during the descent in the demonstration.'),
+    'band-strength': ('Resistance-band strength', 'Explore a movement that uses your band.', 'mayo-band-row',
+                      'Explain the general pulling and back-position cues in a seated row with resistance tubing.',
+                      'You mentioned a resistance band. Start by checking whether it matches the tubing setup in the seated row demonstration.'),
+    'modified-pushup': ('Modified push-up technique', 'Explore a supported bodyweight push-up.', 'mayo-pushup',
+                        'Explain how the body is aligned in a modified push-up on the knees.',
+                        'This option uses body weight. Start by checking the head-to-knees alignment in the modified push-up demonstration.'),
+    'seated-mobility': ('Seated mobility', 'Explore a gentle seated movement using a stable chair.', 'nhs-sitting-mobility',
+                        'Explain how to keep the hips still during a seated upper-body twist.',
+                        'Start by checking that the chair is stable and has no wheels.'),
+}
+DIRECT_DETAILS = {
+    'bicep_curl': ('mayo-curl', 'Explain the wrist and elbow cues for an ordinary dumbbell biceps curl.'),
+    'squat': ('mayo-squat', 'Explain where the knees stay specifically while lowering in a bodyweight squat.'),
+    'pushup': ('mayo-pushup', 'Explain body alignment during the modified push-up on the knees.'),
+    'band_row': ('mayo-band-row', 'Explain general elbow and back technique for a seated row with resistance tubing.'),
+    'seated_twist': ('nhs-sitting-mobility', 'Explain the movement and hip position for a seated upper-body twist.'),
+    'strength': ('nhs-strength', 'Explain what strength exercise means, using only the supplied evidence.'),
+}
+QUESTION_TOPICS = re.compile(r'\b(?:breath\w*|muscles?|benefits?|tempo|speed|depth|balance|'
+                             r'shoulders?|wrists?|elbows?|knees?|feet|ankles?|hips?|back|spine|hands?)\b')
+SUPPORTED_TOPICS = {
+    'bicep_curl': {'wrist', 'wrists', 'elbow', 'elbows'},
+    'squat': {'knee', 'knees', 'feet'},
+    'pushup': {'knee', 'knees', 'elbow', 'elbows'},
+    'band_row': {'knee', 'knees', 'elbow', 'elbows', 'back', 'spine'},
+    'seated_twist': {'hips', 'feet'},
+}
+GOAL_PROMPT = ('What would you prefer to start with: getting moving, learning a strength movement, '
+               'or practicing mobility? You can say “not sure” to see some options.')
+RISK_TEXT = ('I’ll pause individual exercise guidance because you mentioned a symptom, injury, or restriction. '
+             'A qualified health professional can help you decide what is appropriate for you.')
+LIMIT_TEXT = ('I don’t have a source that supports that request under the details provided. '
+              'You can ask about a basic supported movement or a general strength-training concept.')
+
+
+def _context(turns, message):
+    latest = turns[-1]['result'] if turns else {}
+    state = latest.get('state') or {}
+    equipment = dict(state.get('equipment') or {})
+    query = message.casefold().replace('’', "'")
+    if re.search(r'\b(?:no equipment|without equipment|only bodyweight|nothing at home)\b', query):
+        equipment = {'band': False, 'dumbbell': False}
+    exclusive = re.search(r'\b(?:only have|have only|have just)\s+([^.!?]+)', query)
+    if exclusive:
+        stated = {name for name, pattern in EQUIPMENT.items() if re.search(r'\b' + pattern + r'\b', exclusive[1])}
+        if stated:
+            equipment.update({name: name in stated for name in ('band', 'dumbbell')})
+    for name, pattern in EQUIPMENT.items():
+        negative = re.search(r"\b(?:no|not|without|don't have|do not have|haven't got|lost)\s+(?:a |any |my |the )?" + pattern + r'\b', query)
+        positive = re.search(r'\b(?:have|got|with|own|can use|only)\s+(?:a |an |some |my |the )?'
+                             + pattern + r'\b', query) or re.fullmatch(r'(?:a |an )?' + pattern + r'[.!]?', query)
+        if negative or positive:
+            equipment[name] = bool(positive and not negative)
+    return latest, query, {**state, 'equipment': equipment}
+
+
+def _sources(card):
+    return {**{key: card[key] for key in ('id', 'url', 'checkedAt', 'kind')},
+            'title': card['english']['title'], 'version': card['english']['version']}
+
+
+def _goal(query):
+    if re.search(r'\b(?:strength(?: training)?|get stronger|build (?:strength|muscle))\b', query):
+        return 'strength'
+    if re.search(r'\b(?:mobility|flexibility|stretching|stretch)\b', query):
+        return 'mobility'
+    if re.search(r'\b(?:walking|walk|just (?:get )?mov(?:e|ing)|easy movement|get(?:ting)? moving|more active|light exercise)\b', query):
+        return 'move'
+    if re.search(r"\b(?:not sure|unsure|any of these|show (?:me )?(?:options|choices)|don't know)\b", query):
+        return 'undecided'
+    return None
+
+
+def _offer(state, cards):
+    goal, equipment = state['goal'], state['equipment']
+    choices = ['easy-movement', 'bodyweight-strength']
+    if goal == 'move':
+        choices = ['easy-movement', 'march-in-place']
+    elif goal == 'strength':
+        choices = ['bodyweight-strength', 'modified-pushup']
+    if equipment.get('band') and goal in ('strength', 'undecided'):
+        choices.insert(0, 'band-strength')
+    if goal == 'mobility':
+        if 'chair' not in equipment:
+            return english.response('clarify', 'Do you have a sturdy chair without wheels for a seated option?',
+                                    state={**state, 'pending': 'chair'}, missing=['chair'])
+        if not equipment['chair']:
+            return english.response('limited', 'The seated mobility example needs a sturdy chair without wheels. '
+                                    'If you want an equipment-free way to get moving, ask about walking.',
+                                    state={**state, 'pending': None}, reason='no_eligible_directions')
+        choices = ['seated-mobility', 'easy-movement']
+    options = []
+    for key in choices:
+        label, description, card_id, _, _ = DIRECTION_DETAILS[key]
+        if card_id in cards:
+            options.append({'id': key, 'label': label, 'description': description, 'sources': [_sources(cards[card_id])]})
+    if len(options) < 2:
+        return english.response('limited', LIMIT_TEXT, state={**state, 'pending': None}, reason='no_eligible_directions')
+    return english.response('directions', 'Choose one direction for a sourced starting point.',
+                            state={**state, 'pending': 'direction'}, directions=options,
+                            sources=list({source['id']: source for option in options for source in option['sources']}.values()))
+
+
+def _generate(coach, cards, card_id, question, state, *, action='', direction=None):
+    if card_id not in cards:
+        return english.response('limited', LIMIT_TEXT, state=state, reason='no_eligible_source')
+    if coach is None:
+        raise CoachServiceError('Local Coach is unavailable. Please try again.', 'coach_unavailable', 503)
+    answer = coach.explain_standalone(question, cards[card_id])
+    answer.update(state={**state, 'pending': None})
+    if action:
+        answer.update(text=action + ' ' + answer['text'], selectedDirectionId=direction)
+    return answer
+
+
+def _message_answer(coach, query, state, cards):
+    positive_query = NEGATED.sub('', query)
+    if english.RISK.search(positive_query) or REVIEW.search(positive_query):
+        return english.response('review', RISK_TEXT, state=state, reviewNeeded=True)
+    if english.OUTSIDE.search(query) or PERSONAL.search(query):
+        return english.response('limited', 'This consultation covers general exercise education. '
+                                'Ask about a basic movement cue or a general training concept.',
+                                state=state, reason='out_of_scope')
+
+    moves = [key for key, pattern in MOVEMENTS.items() if re.search(pattern, query)]
+    pending = state.get('pending')
+    if len(moves) == 1:
+        move = moves[0]
+        equipment = state['equipment']
+        if ((move == 'bicep_curl' and (equipment.get('dumbbell') is False or re.search(r'\b(?:barbell|cable|band)\b', query)))
+                or (move == 'squat' and re.search(r'\b(?:barbell|weighted|goblet|split|jump|wall|hack)\b', query))
+                or (move == 'pushup' and re.search(r'\b(?:standard|regular|diamond|decline|incline|wall)\b', query))
+                or (move == 'band_row' and (equipment.get('band') is False or re.search(r'\b(?:machine|cable|dumbbell|barbell)\b', query)))):
+            return english.response('limited', LIMIT_TEXT, state=state, reason='unsupported_variant')
+        topics = set(QUESTION_TOPICS.findall(re.sub(MOVEMENTS[move], '', positive_query)))
+        if topics and not topics <= SUPPORTED_TOPICS[move]:
+            return english.response('limited', LIMIT_TEXT, state=state, reason='no_eligible_source')
+        if move == 'bicep_curl' and ('dumbbell' not in query and not equipment.get('dumbbell')):
+            return english.response('clarify', 'Which equipment do you mean for the curl? My source covers a dumbbell biceps curl.',
+                                    state={**state, 'pending': 'curl-equipment'}, missing=['equipment'])
+        if move == 'band_row' and not equipment.get('band') and not re.search(r'\b(?:band|tubing)\b', query):
+            return english.response('clarify', 'Do you mean a seated row with resistance tubing? That is the version I can explain.',
+                                    state={**state, 'pending': 'row-equipment'}, missing=['equipment'])
+        if move == 'pushup' and not re.search(r'\b(?:modified|knees|kneeling)\b', query):
+            return english.response('clarify', 'Do you mean the modified version on your knees? That is the version I can explain.',
+                                    state={**state, 'pending': 'pushup-variant'}, missing=['exercise_variant'])
+        if move == 'seated_twist' and not equipment.get('chair'):
+            return english.response('clarify', 'Do you have a sturdy chair without wheels for the seated example?',
+                                    state={**state, 'pending': 'twist-chair'}, missing=['chair'])
+        card_id, question = DIRECT_DETAILS[move]
+        return _generate(coach, cards, card_id, question, state)
+    if pending == 'curl-equipment' and equipment.get('dumbbell'):
+        return _generate(coach, cards, *DIRECT_DETAILS['bicep_curl'], state)
+    if pending == 'row-equipment' and (equipment.get('band') or re.fullmatch(r'yes[.!]?', query)):
+        return _generate(coach, cards, *DIRECT_DETAILS['band_row'], state)
+    if pending == 'pushup-variant' and re.fullmatch(r'(?:yes|modified|on (?:my |the )?knees|kneeling)[.!]?', query):
+        return _generate(coach, cards, *DIRECT_DETAILS['pushup'], state)
+    if pending == 'twist-chair':
+        if state['equipment'].get('chair') or re.fullmatch(r'yes[.!]?', query):
+            state['equipment']['chair'] = True
+            return _generate(coach, cards, *DIRECT_DETAILS['seated_twist'], state)
+        if state['equipment'].get('chair') is False or re.fullmatch(r'no[.!]?', query):
+            return english.response('limited', 'The seated example needs a sturdy chair without wheels.',
+                                    state={**state, 'pending': None}, reason='no_eligible_source')
+    if english.BASICS_QUESTION.search(query) and re.search(r'\b(?:what|define|means?)\b', query):
+        return _generate(coach, cards, *DIRECT_DETAILS['strength'], state)
+    if pending == 'chair' and state.get('goal') == 'mobility':
+        if re.fullmatch(r'(?:yes|no)[.!]?', query):
+            state['equipment']['chair'] = query.startswith('yes')
+        return _offer(state, cards)
+    if len(moves) < 2 and (pending in ('goal', 'direction') or STARTER.search(query)):
+        goal = _goal(query)
+        if goal is None or (pending is None and goal == 'undecided'):
+            return english.response('clarify', GOAL_PROMPT, state={**state, 'pending': 'goal'}, missing=['goal'])
+        return _offer({**state, 'goal': goal}, cards)
+    if len(moves) > 1 or english.MOVEMENT_QUESTION.search(query):
+        return english.response('clarify', 'Which single movement do you mean? I can explain cues for a bodyweight squat, '
+                                'a dumbbell biceps curl, or a modified push-up.',
+                                state={**state, 'pending': 'exercise'}, missing=['exercise'])
+    return english.response('limited', LIMIT_TEXT, state=state, reason='no_eligible_source')
+
+
+def answer_standalone(coach, turns, current_input, language):
+    """Answer in the current consultation from existing server-owned turns and one new input."""
+    started = time.perf_counter()
+    if not isinstance(language, str) or language.lower().split('-')[0] != 'en':
+        raise CoachServiceError('English is available for this consultation.', 'unsupported_language', 422)
+    if not isinstance(current_input, dict) or set(current_input) not in ({'message'}, {'directionId'}):
+        raise CoachServiceError('Enter a question or choose one direction.', 'invalid_input', 422)
+    message = current_input.get('message', '')
+    if not isinstance(message, str) or ('message' in current_input and not 1 <= len(message.strip()) <= 800):
+        raise CoachServiceError('Enter a question from 1 to 800 characters.', 'invalid_input', 422)
+    latest, query, state = _context(turns, message)
+    knowledge = json.loads(KNOWLEDGE_PATH.read_text(encoding='utf-8'))
+    cards = {card['id']: card for card in [*read_cards(), *knowledge['cards']]}
+    if 'directionId' in current_input:
+        selected = current_input['directionId']
+        offered = {choice['id'] for choice in latest.get('directions', [])}
+        if not isinstance(selected, str) or selected not in offered or selected not in DIRECTION_DETAILS:
+            raise CoachServiceError('Choose a currently offered direction.', 'direction_unavailable', 409)
+        _, _, card_id, question, action = DIRECTION_DETAILS[selected]
+        result = _generate(coach, cards, card_id, question, state, action=action, direction=selected)
+    elif any(turn['result']['kind'] == 'review' for turn in turns):
+        result = english.response('review', RISK_TEXT, state=state, reviewNeeded=True)
+    else:
+        result = _message_answer(coach, query, state, cards)
+    return {**result, 'locale': 'en', 'promptVersion': PROMPT_VERSION, 'knowledgeVersion': knowledge['version'],
+            'latencyMs': round((time.perf_counter() - started) * 1000)}

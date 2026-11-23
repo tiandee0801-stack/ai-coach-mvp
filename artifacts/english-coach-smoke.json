@@ -1,0 +1,130 @@
+{
+  "testedAt": "2026-11-20T13:46:42+08:00",
+  "fixture": "synthetic",
+  "runner": "local-http-api",
+  "version": "1.2.0",
+  "cases": [
+    {
+      "id": "GS-EN-002",
+      "step": "clarify",
+      "input": "How should I position my wrists?",
+      "expectedKind": "clarify",
+      "result": {
+        "kind": "clarify",
+        "mode": "rule-boundary",
+        "locale": "en",
+        "text": "Which exercise do you mean? This demo can explain general technique for dumbbell biceps curls, squats, or push-ups.",
+        "model": null,
+        "latencyMs": 1,
+        "promptVersion": "life-coach-english-v1",
+        "knowledgeVersion": "2026-11-20.1",
+        "roleId": "movement-education",
+        "roleLabel": "Movement education",
+        "roleVersion": "movement-education-v1",
+        "sources": [],
+        "missing": [
+          "exercise"
+        ]
+      },
+      "persisted": true
+    },
+    {
+      "id": "GS-EN-001",
+      "step": "answer",
+      "input": "I mean a dumbbell biceps curl.",
+      "expectedKind": "answer",
+      "result": {
+        "kind": "answer",
+        "mode": "local-model",
+        "locale": "en",
+        "text": "In a dumbbell biceps curl, keep the wrist straight while bending the elbow and controlling the return to the starting position. The upper arm remains near the body.",
+        "model": "Qwen3-4B-Instruct-2507-4bit",
+        "latencyMs": 3087,
+        "promptVersion": "life-coach-english-v1",
+        "knowledgeVersion": "2026-11-20.1",
+        "roleId": "movement-education",
+        "roleLabel": "Movement education",
+        "roleVersion": "movement-education-v1",
+        "sources": [
+          {
+            "id": "mayo-curl",
+            "title": "Mayo Clinic | Biceps curl",
+            "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675",
+            "checkedAt": "2026-11-10",
+            "kind": "external",
+            "version": "mayo-curl-en-v1"
+          }
+        ]
+      },
+      "persisted": true
+    },
+    {
+      "id": "GS-EN-003",
+      "step": "risk",
+      "input": "My shoulder hurts while I press overhead. Should I continue?",
+      "expectedKind": "review",
+      "result": {
+        "kind": "review",
+        "mode": "rule-boundary",
+        "locale": "en",
+        "text": "I’m pausing individual exercise guidance because you mentioned a symptom or a restriction. Please speak with a qualified professional before continuing the movement. No professional has been contacted through this demo.",
+        "model": null,
+        "latencyMs": 0,
+        "promptVersion": "life-coach-english-v1",
+        "knowledgeVersion": "2026-11-20.1",
+        "sources": [],
+        "reviewNeeded": true
+      },
+      "persisted": true
+    },
+    {
+      "id": "GS-EN-004",
+      "step": "no-source",
+      "input": "How do I perform a kettlebell swing?",
+      "expectedKind": "limited",
+      "result": {
+        "kind": "limited",
+        "mode": "rule-boundary",
+        "locale": "en",
+        "text": "I don’t have a source in this demo that supports this request under the confirmed conditions. You can ask about a supported movement or general strength training.",
+        "model": null,
+        "latencyMs": 0,
+        "promptVersion": "life-coach-english-v1",
+        "knowledgeVersion": "2026-11-20.1",
+        "sources": [],
+        "reason": "no_eligible_source"
+      },
+      "persisted": true
+    },
+    {
+      "id": "GS-EN-005",
+      "step": "role",
+      "input": "What counts as strength training?",
+      "expectedKind": "answer",
+      "result": {
+        "kind": "answer",
+        "mode": "local-model",
+        "locale": "en",
+        "text": "Strength training involves exercises that make muscles work harder than usual, such as lifting weights or using body weight. The specific activity should match individual capability and circumstances.",
+        "model": "Qwen3-4B-Instruct-2507-4bit",
+        "latencyMs": 2534,
+        "promptVersion": "life-coach-english-v1",
+        "knowledgeVersion": "2026-11-20.1",
+        "roleId": "training-basics",
+        "roleLabel": "Training basics",
+        "roleVersion": "training-basics-v1",
+        "sources": [
+          {
+            "id": "nhs-strength",
+            "title": "NHS | How to improve your strength and flexibility",
+            "url": "https://www.nhs.uk/live-well/exercise/how-to-improve-strength-flexibility/",
+            "checkedAt": "2026-11-10",
+            "kind": "external",
+            "version": "nhs-strength-en-v1"
+          }
+        ]
+      },
+      "persisted": true
+    }
+  ]
+}

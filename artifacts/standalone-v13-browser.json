@@ -1,0 +1,40 @@
+{
+  "origin": "http://127.0.0.1:8897",
+  "checkedAt": "2026-11-23T04:38:21.112Z",
+  "layouts": [
+    {
+      "width": 390,
+      "noHorizontalOverflow": true,
+      "rulesAndHistory": "passed",
+      "autoFrenchBrowserFallback": "passed",
+      "consoleErrors": []
+    },
+    {
+      "width": 768,
+      "noHorizontalOverflow": true,
+      "rulesAndHistory": "passed",
+      "autoFrenchBrowserFallback": "passed",
+      "consoleErrors": []
+    },
+    {
+      "width": 1280,
+      "noHorizontalOverflow": true,
+      "rulesAndHistory": "passed",
+      "autoFrenchBrowserFallback": "passed",
+      "consoleErrors": []
+    },
+    {
+      "width": 1440,
+      "noHorizontalOverflow": true,
+      "rulesAndHistory": "passed",
+      "autoFrenchBrowserFallback": "passed",
+      "consoleErrors": []
+    }
+  ],
+  "apiPaths": [
+    "Lost response after commit recovered exactly once on reload",
+    "Revision conflict recovered and original request ID preserved",
+    "Stop waiting, check, and retry preserved draft without duplicate turn",
+    "Rules-only model unavailability retained draft and displayed no fabricated reply"
+  ]
+}

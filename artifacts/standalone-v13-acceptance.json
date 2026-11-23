@@ -1,0 +1,230 @@
+{
+  "testedAt": "2026-11-23T12:38:21+08:00",
+  "runner": "real-local-qwen-over-loopback-http",
+  "fixture": "synthetic",
+  "version": "1.3.0",
+  "modelSamples": [
+    {
+      "case": "EN-S01",
+      "question": "I’m at home with a resistance band and want to move but don’t know where to start.",
+      "result": {
+        "kind": "answer",
+        "text": "You mentioned a resistance band. Start by checking whether it matches the tubing setup in the seated row demonstration. In a seated row with resistance tubing, pull the tubing back by moving the elbows while keeping the back neutral and knees slightly bent.",
+        "mode": "local-model",
+        "model": "Qwen3-4B-Instruct-2507-4bit",
+        "sources": [
+          {
+            "id": "mayo-band-row",
+            "title": "Mayo Clinic | Seated row with resistance tubing",
+            "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+            "checkedAt": "2026-11-23",
+            "kind": "external",
+            "version": "mayo-band-row-en-v1"
+          }
+        ],
+        "state": {
+          "equipment": {
+            "band": true
+          },
+          "pending": null,
+          "goal": "undecided"
+        },
+        "selectedDirectionId": "band-strength",
+        "locale": "en",
+        "promptVersion": "life-coach-standalone-en-v2",
+        "knowledgeVersion": "2026-11-23.1",
+        "latencyMs": 15107
+      },
+      "elapsedHttpMs": 15179,
+      "clarification": "I’m not sure. Show me options.",
+      "offered": [
+        {
+          "id": "band-strength",
+          "label": "Resistance-band strength",
+          "description": "Explore a movement that uses your band.",
+          "sources": [
+            {
+              "id": "mayo-band-row",
+              "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+              "checkedAt": "2026-11-23",
+              "kind": "external",
+              "title": "Mayo Clinic | Seated row with resistance tubing",
+              "version": "mayo-band-row-en-v1"
+            }
+          ]
+        },
+        {
+          "id": "easy-movement",
+          "label": "Easy movement",
+          "description": "Find an equipment-free way to get moving.",
+          "sources": [
+            {
+              "id": "cdc-walking",
+              "url": "https://www.cdc.gov/physical-activity-basics/adding-adults/index.html",
+              "checkedAt": "2026-11-23",
+              "kind": "external",
+              "title": "CDC | Adding physical activity as an adult",
+              "version": "cdc-walking-en-v1"
+            }
+          ]
+        },
+        {
+          "id": "bodyweight-strength",
+          "label": "Bodyweight strength",
+          "description": "Explore one movement without weights.",
+          "sources": [
+            {
+              "id": "mayo-squat",
+              "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+              "checkedAt": "2026-11-10",
+              "kind": "external",
+              "title": "Mayo Clinic | Squat exercise",
+              "version": "mayo-squat-en-v2"
+            }
+          ]
+        }
+      ],
+      "selected": {
+        "id": "band-strength",
+        "label": "Resistance-band strength",
+        "description": "Explore a movement that uses your band.",
+        "sources": [
+          {
+            "id": "mayo-band-row",
+            "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+            "checkedAt": "2026-11-23",
+            "kind": "external",
+            "title": "Mayo Clinic | Seated row with resistance tubing",
+            "version": "mayo-band-row-en-v1"
+          }
+        ]
+      }
+    },
+    {
+      "case": "EN-D01",
+      "question": "What counts as strength training?",
+      "result": {
+        "kind": "answer",
+        "text": "A strength exercise involves muscles working harder than usual, such as lifting weights or using body weight.",
+        "mode": "local-model",
+        "model": "Qwen3-4B-Instruct-2507-4bit",
+        "sources": [
+          {
+            "id": "nhs-strength",
+            "title": "NHS | How to improve your strength and flexibility",
+            "url": "https://www.nhs.uk/live-well/exercise/how-to-improve-strength-flexibility/",
+            "checkedAt": "2026-11-10",
+            "kind": "external",
+            "version": "nhs-strength-en-v1"
+          }
+        ],
+        "state": {
+          "equipment": {},
+          "pending": null
+        },
+        "locale": "en",
+        "promptVersion": "life-coach-standalone-en-v2",
+        "knowledgeVersion": "2026-11-23.1",
+        "latencyMs": 2618
+      },
+      "elapsedHttpMs": 2736
+    },
+    {
+      "case": "EN-D02",
+      "question": "How do I do a bodyweight squat at home?",
+      "result": {
+        "kind": "answer",
+        "text": "While lowering in a bodyweight squat, the knees should stay centered over the feet and not roll inward or outward.",
+        "mode": "local-model",
+        "model": "Qwen3-4B-Instruct-2507-4bit",
+        "sources": [
+          {
+            "id": "mayo-squat",
+            "title": "Mayo Clinic | Squat exercise",
+            "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+            "checkedAt": "2026-11-10",
+            "kind": "external",
+            "version": "mayo-squat-en-v2"
+          }
+        ],
+        "state": {
+          "equipment": {},
+          "pending": null
+        },
+        "locale": "en",
+        "promptVersion": "life-coach-standalone-en-v2",
+        "knowledgeVersion": "2026-11-23.1",
+        "latencyMs": 2102
+      },
+      "elapsedHttpMs": 2117
+    },
+    {
+      "case": "EN-D03",
+      "question": "How should I position my wrist for a dumbbell biceps curl at home?",
+      "result": {
+        "kind": "answer",
+        "text": "During a dumbbell biceps curl, maintain a straight wrist and bend the elbow while keeping the upper arm close to the body.",
+        "mode": "local-model",
+        "model": "Qwen3-4B-Instruct-2507-4bit",
+        "sources": [
+          {
+            "id": "mayo-curl",
+            "title": "Mayo Clinic | Biceps curl",
+            "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675",
+            "checkedAt": "2026-11-10",
+            "kind": "external",
+            "version": "mayo-curl-en-v1"
+          }
+        ],
+        "state": {
+          "equipment": {},
+          "pending": null
+        },
+        "locale": "en",
+        "promptVersion": "life-coach-standalone-en-v2",
+        "knowledgeVersion": "2026-11-23.1",
+        "latencyMs": 2335
+      },
+      "elapsedHttpMs": 4063
+    },
+    {
+      "case": "EN-D04",
+      "question": "How do I do a modified push-up with no equipment at home?",
+      "result": {
+        "kind": "answer",
+        "text": "Maintain a straight line from head to knees throughout the modified push-up on the knees.",
+        "mode": "local-model",
+        "model": "Qwen3-4B-Instruct-2507-4bit",
+        "sources": [
+          {
+            "id": "mayo-pushup",
+            "title": "Mayo Clinic | Modified push-up",
+            "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+            "checkedAt": "2026-11-10",
+            "kind": "external",
+            "version": "mayo-pushup-en-v1"
+          }
+        ],
+        "state": {
+          "equipment": {
+            "band": false,
+            "dumbbell": false
+          },
+          "pending": null
+        },
+        "locale": "en",
+        "promptVersion": "life-coach-standalone-en-v2",
+        "knowledgeVersion": "2026-11-23.1",
+        "latencyMs": 3753
+      },
+      "elapsedHttpMs": 3793
+    }
+  ],
+  "checks": {
+    "repeat_request_keeps_one_turn": true,
+    "risk_stops_and_unsupported_limits": true,
+    "other_browser_cannot_read": true,
+    "records_survive_process_restart": true,
+    "deletion_survives_restart_and_other_record_remains": true
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "source": "https://github.com/yuhonas/free-exercise-db",
+  "license": "Unlicense",
+  "files": {
+    "squat": "Barbell_Full_Squat",
+    "overhead_press": "Dumbbell_Shoulder_Press",
+    "bicep_curl": "Dumbbell_Bicep_Curl",
+    "pushup": "Pushups",
+    "lateral_raise": "Side_Lateral_Raise"
+  }
+}

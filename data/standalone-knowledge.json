@@ -1,0 +1,53 @@
+{
+  "version": "2026-11-23.1",
+  "cards": [
+    {
+      "id": "cdc-walking",
+      "title": "CDC | Adding physical activity as an adult",
+      "url": "https://www.cdc.gov/physical-activity-basics/adding-adults/index.html",
+      "checkedAt": "2026-11-23",
+      "kind": "external",
+      "english": {
+        "title": "CDC | Adding physical activity as an adult",
+        "version": "cdc-walking-en-v1",
+        "text": "Walking is one example of physical activity for adults. When choosing an activity, look for something enjoyable that matches your abilities. The activity examples are general and do not determine what is appropriate for a particular person."
+      }
+    },
+    {
+      "id": "nhs-spot-march",
+      "title": "NHS | How to warm up before exercising",
+      "url": "https://www.nhs.uk/live-well/exercise/how-to-warm-up-before-exercising/",
+      "checkedAt": "2026-11-23",
+      "kind": "external",
+      "english": {
+        "title": "NHS | How to warm up before exercising",
+        "version": "nhs-spot-march-en-v1",
+        "text": "The warm-up demonstration begins by stepping in place. Move the arms in time with the steps, with relaxed hands and bent elbows. It is an equipment-free example of getting moving."
+      }
+    },
+    {
+      "id": "mayo-band-row",
+      "title": "Mayo Clinic | Seated row with resistance tubing",
+      "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+      "checkedAt": "2026-11-23",
+      "kind": "external",
+      "english": {
+        "title": "Mayo Clinic | Seated row with resistance tubing",
+        "version": "mayo-band-row-en-v1",
+        "text": "The demonstration uses resistance tubing for a seated row. With knees slightly bent and the back neutral, draw the tubing back by moving the elbows, then return with control. The demonstration applies to the tubing setup it shows."
+      }
+    },
+    {
+      "id": "nhs-sitting-mobility",
+      "title": "NHS | Sitting exercises",
+      "url": "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+      "checkedAt": "2026-11-23",
+      "kind": "external",
+      "english": {
+        "title": "NHS | Sitting exercises",
+        "version": "nhs-sitting-mobility-en-v1",
+        "text": "For seated mobility examples, use a sturdy chair without wheels. For the seated upper-body twist, sit upright with feet flat, fold your arms, then gently turn the upper body within a comfortable range while keeping the hips still."
+      }
+    }
+  ]
+}

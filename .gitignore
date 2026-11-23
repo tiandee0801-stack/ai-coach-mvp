@@ -1,0 +1,49 @@
+# Individual records and local runs
+/runtime/
+/visitors/
+uploads/
+/qa/
+/tmp/
+/output/
+*.sqlite
+*.sqlite3
+*.db
+*.sqlite-wal
+*.sqlite-shm
+*.sqlite3-wal
+*.sqlite3-shm
+*.db-wal
+*.db-shm
+*.log
+*.mp4
+*.mov
+*.webm
+
+# Dependencies, model weights and media tools
+.venv*/
+venv/
+models/
+tools/
+node_modules/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.cache/
+*.safetensors
+*.onnx
+*.gguf
+*.pt
+*.pth
+.env
+.env.*
+!.env.example
+.DS_Store
+*.assets/
+
+# Workspace-specific helpers, legacy personal fixtures and drafting material
+/launch.py
+/tests/*.cjs
+/docs/AI Coach PRD V1.3 整体验收稿.md
+/docs/阶段0-PRD补全清单.md
+/docs/技术适配声明-V1.3.md
+/docs/AI-知识与会话解释说明.md
