@@ -59,7 +59,7 @@ class App:
    return self.spaces[key]
  def info(self):
   from video_engine.exercises import public_exercises
-  return {'app':'life-coach-mvp','version':'1.3.0','coach':self.coach.info() if self.coach else {'available':False,'label':'模型未开启'},'vision':{'available':True,'exercises':public_exercises()},'knowledge':knowledge_info()}
+  return {'app':'life-coach-mvp','version':'1.4.0','coach':self.coach.info() if self.coach else {'available':False,'label':'模型未开启'},'vision':{'available':True,'exercises':public_exercises()},'knowledge':knowledge_info()}
 
 class Handler(BaseHTTPRequestHandler):
  server_version='LifeCoach/1.0'

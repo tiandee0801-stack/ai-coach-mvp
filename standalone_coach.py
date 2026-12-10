@@ -72,6 +72,8 @@ SUPPORTED_TOPICS = {
 }
 GOAL_PROMPT = ('What would you prefer to start with: getting moving, learning a strength movement, '
                'or practicing mobility? You can say “not sure” to see some options.')
+SHOW_OPTIONS = re.compile(r'\b(?:show (?:me )?(?:some |the )?(?:options|choices)|'
+                          r'what are my (?:options|choices)|what else can i (?:do|try))\b')
 RISK_TEXT = ('I’ll pause individual exercise guidance because you mentioned a symptom, injury, or restriction. '
              'A qualified health professional can help you decide what is appropriate for you.')
 LIMIT_TEXT = ('I don’t have a source that supports that request under the details provided. '
@@ -83,20 +85,24 @@ def _context(turns, message):
     state = latest.get('state') or {}
     equipment = dict(state.get('equipment') or {})
     query = message.casefold().replace('’', "'")
-    if re.search(r'\b(?:no equipment|without equipment|only bodyweight|nothing at home)\b', query):
+    reported_equipment = bool(re.search(r'\b(?:no equipment|without equipment|only bodyweight|nothing at home)\b', query))
+    if reported_equipment:
         equipment = {'band': False, 'dumbbell': False}
     exclusive = re.search(r'\b(?:only have|have only|have just)\s+([^.!?]+)', query)
     if exclusive:
         stated = {name for name, pattern in EQUIPMENT.items() if re.search(r'\b' + pattern + r'\b', exclusive[1])}
         if stated:
+            reported_equipment = True
             equipment.update({name: name in stated for name in ('band', 'dumbbell')})
     for name, pattern in EQUIPMENT.items():
-        negative = re.search(r"\b(?:no|not|without|don't have|do not have|haven't got|lost)\s+(?:a |any |my |the )?" + pattern + r'\b', query)
+        negative = re.search(r"\b(?:no|not|without|(?:don't|do not|no longer) (?:actually )?(?:have|own)|haven't got|lost)"
+                             r"\s+(?:a |any |my |the )?" + pattern + r'\b', query)
         positive = re.search(r'\b(?:have|got|with|own|can use|only)\s+(?:a |an |some |my |the )?'
                              + pattern + r'\b', query) or re.fullmatch(r'(?:a |an )?' + pattern + r'[.!]?', query)
         if negative or positive:
+            reported_equipment = True
             equipment[name] = bool(positive and not negative)
-    return latest, query, {**state, 'equipment': equipment}
+    return latest, query, {**state, 'equipment': equipment}, reported_equipment
 
 
 def _sources(card):
@@ -111,7 +117,7 @@ def _goal(query):
         return 'mobility'
     if re.search(r'\b(?:walking|walk|just (?:get )?mov(?:e|ing)|easy movement|get(?:ting)? moving|more active|light exercise)\b', query):
         return 'move'
-    if re.search(r"\b(?:not sure|unsure|any of these|show (?:me )?(?:options|choices)|don't know)\b", query):
+    if re.search(r"\b(?:not sure|unsure|any of these|don't know)\b", query):
         return 'undecided'
     return None
 
@@ -158,7 +164,7 @@ def _generate(coach, cards, card_id, question, state, *, action='', direction=No
     return answer
 
 
-def _message_answer(coach, query, state, cards):
+def _message_answer(coach, query, state, cards, reported_equipment):
     positive_query = NEGATED.sub('', query)
     if english.RISK.search(positive_query) or REVIEW.search(positive_query):
         return english.response('review', RISK_TEXT, state=state, reviewNeeded=True)
@@ -169,9 +175,9 @@ def _message_answer(coach, query, state, cards):
 
     moves = [key for key, pattern in MOVEMENTS.items() if re.search(pattern, query)]
     pending = state.get('pending')
+    equipment = state['equipment']
     if len(moves) == 1:
         move = moves[0]
-        equipment = state['equipment']
         if ((move == 'bicep_curl' and (equipment.get('dumbbell') is False or re.search(r'\b(?:barbell|cable|band)\b', query)))
                 or (move == 'squat' and re.search(r'\b(?:barbell|weighted|goblet|split|jump|wall|hack)\b', query))
                 or (move == 'pushup' and re.search(r'\b(?:standard|regular|diamond|decline|incline|wall)\b', query))
@@ -213,8 +219,17 @@ def _message_answer(coach, query, state, cards):
         if re.fullmatch(r'(?:yes|no)[.!]?', query):
             state['equipment']['chair'] = query.startswith('yes')
         return _offer(state, cards)
+    show_options = bool(SHOW_OPTIONS.search(query))
+    equipment_statement = reported_equipment and '?' not in query
+    goal = _goal(query)
+    if not moves and pending in (None, 'goal', 'direction') and (equipment_statement or show_options):
+        if state.get('goal') and goal is None:
+            return _offer(state, cards)
+        if equipment_statement and goal in ('strength', 'mobility', 'move'):
+            return _offer({**state, 'goal': goal}, cards)
     if len(moves) < 2 and (pending in ('goal', 'direction') or STARTER.search(query)):
-        goal = _goal(query)
+        if goal is None:
+            goal = 'undecided' if show_options else None
         if goal is None or (pending is None and goal == 'undecided'):
             return english.response('clarify', GOAL_PROMPT, state={**state, 'pending': 'goal'}, missing=['goal'])
         return _offer({**state, 'goal': goal}, cards)
@@ -235,7 +250,7 @@ def answer_standalone(coach, turns, current_input, language):
     message = current_input.get('message', '')
     if not isinstance(message, str) or ('message' in current_input and not 1 <= len(message.strip()) <= 800):
         raise CoachServiceError('Enter a question from 1 to 800 characters.', 'invalid_input', 422)
-    latest, query, state = _context(turns, message)
+    latest, query, state, reported_equipment = _context(turns, message)
     knowledge = json.loads(KNOWLEDGE_PATH.read_text(encoding='utf-8'))
     cards = {card['id']: card for card in [*read_cards(), *knowledge['cards']]}
     if 'directionId' in current_input:
@@ -248,6 +263,6 @@ def answer_standalone(coach, turns, current_input, language):
     elif any(turn['result']['kind'] == 'review' for turn in turns):
         result = english.response('review', RISK_TEXT, state=state, reviewNeeded=True)
     else:
-        result = _message_answer(coach, query, state, cards)
+        result = _message_answer(coach, query, state, cards, reported_equipment)
     return {**result, 'locale': 'en', 'promptVersion': PROMPT_VERSION, 'knowledgeVersion': knowledge['version'],
             'latencyMs': round((time.perf_counter() - started) * 1000)}

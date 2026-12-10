@@ -9,6 +9,7 @@ from standalone_coach import answer_standalone
 
 
 START = 'I’m at home with a resistance band and want to move but don’t know where to start.'
+STRENGTH_START = 'I want to get stronger at home. I have a resistance band and want to know where to start.'
 
 
 class StandaloneCoachTests(unittest.TestCase):
@@ -49,6 +50,50 @@ class StandaloneCoachTests(unittest.TestCase):
         self.ask(START)
         answer = self.ask('I just want to get moving.')
         self.assertEqual([option['id'] for option in answer['directions']], ['easy-movement', 'march-in-place'])
+
+    def test_band_correction_reoffers_strength_options_and_invalidates_old_choice(self):
+        for message in ('Actually, I don’t have a resistance band.',
+                        'Actually, I don’t have a band. Show me options.'):
+            with self.subTest(message=message):
+                self.turns.clear()
+                first = self.ask(STRENGTH_START)
+                self.assertIn('band-strength', [item['id'] for item in first['directions']])
+                for _ in range(2):
+                    offer = self.ask(message)
+                    self.assertEqual(offer['kind'], 'directions')
+                    self.assertEqual(offer['state']['goal'], 'strength')
+                    self.assertIs(offer['state']['equipment']['band'], False)
+                    self.assertEqual([item['id'] for item in offer['directions']],
+                                     ['bodyweight-strength', 'modified-pushup'])
+                    self.assertEqual({item['id'] for item in offer['sources']}, {'mayo-squat', 'mayo-pushup'})
+                with self.assertRaises(CoachServiceError) as fault:
+                    self.ask('band-strength', direction=True)
+                self.assertEqual(fault.exception.code, 'direction_unavailable')
+                self.assertTrue(first['state']['equipment']['band'])
+
+    def test_correction_keeps_explicit_new_goal_and_uncertainty(self):
+        self.ask(STRENGTH_START)
+        offer = self.ask('I don’t have a band. I want to get moving instead.')
+        self.assertEqual(offer['state']['goal'], 'move')
+        self.assertEqual([item['id'] for item in offer['directions']], ['easy-movement', 'march-in-place'])
+        self.assertEqual(self.ask('I’m not sure anymore. Show me options.')['state']['goal'], 'undecided')
+
+    def test_plain_goal_and_equipment_statements_drive_the_same_consultation(self):
+        offer = self.ask('I want to build strength. I have a resistance band.')
+        self.assertEqual(offer['state']['goal'], 'strength')
+        self.assertTrue(offer['state']['equipment']['band'])
+        offer = self.ask('I no longer have my band. What else can I do?')
+        self.assertEqual([item['id'] for item in offer['directions']], ['bodyweight-strength', 'modified-pushup'])
+
+    def test_equipment_correction_after_answer_and_with_unknown_goal(self):
+        self.ask(START)
+        first = self.ask('Actually, I don’t have a resistance band.')
+        self.assertEqual(first['missing'], ['goal'])
+        self.ask('I want to get stronger.')
+        self.ask('bodyweight-strength', direction=True)
+        offer = self.ask('Actually, I have a resistance band.')
+        self.assertEqual(offer['state']['goal'], 'strength')
+        self.assertIn('band-strength', [item['id'] for item in offer['directions']])
 
     def test_single_new_equipment_value_clears_previous_incompatible_equipment(self):
         self.ask('I have dumbbells. Where should I start?')

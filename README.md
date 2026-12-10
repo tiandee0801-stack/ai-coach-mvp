@@ -1,6 +1,8 @@
-# AI Coach V1.3
+# AI Coach V1.4
 
 AI Coach 是给海外成年用户使用的健身咨询 MVP。用户可以用英文描述当下的训练条件，也可以直接提问。Coach 只补问会影响建议的信息。用户还没确定练什么时，可以先选一个方向，再得到一条附出处的起步建议。咨询在本机处理，同一浏览器可以回看和删除记录。
+
+**V1.4 修复了咨询中途更正器械的场景。** 用户先说想在家练力量，随后补充 “Actually, I don’t have a band. Show me options.”。Coach 会记住力量目标，提供徒手力量和改良俯卧撑两个方向。用户选择后，本机 Qwen 根据该动作的资料给出解释。 [查看修复前后对照](https://tiandee0801-stack.github.io/life-fitness-demo/#v14-comparison) · [查看 V1.3.0 与 V1.4.0 候选版的实测记录](artifacts/standalone-v14-equipment-correction.json)
 
 ## 下载并运行
 
