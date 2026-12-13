@@ -21,6 +21,7 @@ WEB=ROOT/'web'
 MIME={'.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.svg':'image/svg+xml','.png':'image/png','.jpg':'image/jpeg','.webmanifest':'application/manifest+json'}
 CONSULTATION_PATH = re.compile(r'/api/consultations/([0-9a-f]{32})')
 CONSULTATION_TURNS_PATH = re.compile(r'/api/consultations/([0-9a-f]{32})/turns')
+CONSULTATION_FEEDBACK_PATH = re.compile(r'/api/consultations/([0-9a-f]{32})/feedback')
 PRIVATE_NETWORKS = tuple(map(IPv4Network, ('10.0.0.0/8', '172.16.0.0/12', '192.168.0.0/16')))
 
 
@@ -59,7 +60,7 @@ class App:
    return self.spaces[key]
  def info(self):
   from video_engine.exercises import public_exercises
-  return {'app':'life-coach-mvp','version':'1.4.0','coach':self.coach.info() if self.coach else {'available':False,'label':'模型未开启'},'vision':{'available':True,'exercises':public_exercises()},'knowledge':knowledge_info()}
+  return {'app':'life-coach-mvp','version':'1.5.0','coach':self.coach.info() if self.coach else {'available':False,'label':'模型未开启'},'vision':{'available':True,'exercises':public_exercises()},'knowledge':knowledge_info()}
 
 class Handler(BaseHTTPRequestHandler):
  server_version='LifeCoach/1.0'
@@ -143,14 +144,14 @@ class Handler(BaseHTTPRequestHandler):
      block=stream.read(min(65536,remaining))
      if not block:break
      self.wfile.write(block);remaining-=len(block)
- def read_json(self):
+ def read_json(self,*,strip_internal=True):
   try:n=int(self.headers.get('Content-Length','0'))
   except ValueError:n=0
   if not 0<n<=100000:raise DomainError('请求内容为空或过大。','bad_body',413)
   try:data=json.loads(self.rfile.read(n))
   except (ValueError,UnicodeDecodeError):raise DomainError('请求格式不正确。','bad_json',400)
   if not isinstance(data,dict):raise DomainError('请求须为对象。')
-  return {k:v for k,v in data.items() if not k.startswith('_')}
+  return {k:v for k,v in data.items() if not k.startswith('_')} if strip_internal else data
  def do_POST(self):self.guard(self.post)
  def post(self):
   parsed=urlsplit(self.path);path=parsed.path
@@ -162,6 +163,9 @@ class Handler(BaseHTTPRequestHandler):
    if not mime.startswith('video/') and mime!='application/octet-stream':raise DomainError('请选择视频文件。','bad_video',415)
    q=parse_qs(parsed.query)
    return self.send(202,self.vision.upload(self.rfile,n,q.get('side',['left'])[0],q.get('exercise',['bicep_curl'])[0]))
+  if (match:=CONSULTATION_FEEDBACK_PATH.fullmatch(path)):
+   feedback=self.store.set_consultation_feedback(match[1],self.read_json(strip_internal=False))
+   return self.send(200,{'feedback':feedback})
   body=self.read_json()
   if (match:=CONSULTATION_TURNS_PATH.fullmatch(path)):
    return self.post_consultation_turn(match[1],body)

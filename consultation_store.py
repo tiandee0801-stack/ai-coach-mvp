@@ -12,6 +12,7 @@ from domain import DomainError, ID, Store, dumps, integer, now, text
 TURN_LIMIT = 200
 DIRECTION_ID = re.compile(r"[a-z0-9][a-z0-9_-]{0,63}")
 RESULT_KINDS = {"clarify", "directions", "answer", "limited", "review"}
+FEEDBACK_FIELDS = ("helpful", "solved")
 
 
 class ConsultationStore(Store):
@@ -65,6 +66,37 @@ class ConsultationStore(Store):
         if consultation is None:
             raise DomainError("Consultation not found.", "not_found", 404)
         return consultation
+
+    def set_consultation_feedback(self, ident, payload):
+        turn_id = payload.get("turnId")
+        if not isinstance(turn_id, str) or not ID.fullmatch(turn_id):
+            raise DomainError("A valid turn ID is required.", "invalid_turn_id", 422)
+        fields = payload.keys() - {"turnId"}
+        if (not fields or not fields.issubset(FEEDBACK_FIELDS)
+                or any(payload[field] is not None and not isinstance(payload[field], bool) for field in fields)):
+            raise DomainError("Provide helpful or solved as true, false, or null.", "invalid_feedback", 422)
+
+        with closing(self.db()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            consultation = self._read_consultation(db, ident)
+            turns = consultation["turns"] if consultation is not None else ()
+            turn = next((item for item in turns if item["id"] == turn_id), None)
+            if turn is None:
+                raise DomainError("Consultation or answer not found.", "not_found", 404)
+            if turn["result"]["kind"] != "answer":
+                raise DomainError("Feedback is available for answers.", "feedback_not_applicable", 422)
+
+            current = turn.get("feedback")
+            feedback = {field: payload.get(field, (current or {}).get(field)) for field in FEEDBACK_FIELDS}
+            stored = feedback if any(value is not None for value in feedback.values()) else None
+            if stored != current:
+                if stored is None:
+                    del turn["feedback"]
+                else:
+                    turn["feedback"] = stored
+                db.execute("UPDATE lf_consultation_turns SET data=? WHERE consultation_id=? AND request_id=?",
+                           (dumps(turn), ident, turn["requestId"]))
+            return feedback
 
     def _deleted(self, db, ident):
         return db.execute("SELECT 1 FROM lf_deleted_consultations WHERE id=?", (ident,)).fetchone() is not None

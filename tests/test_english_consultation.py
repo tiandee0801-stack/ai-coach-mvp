@@ -20,6 +20,12 @@ def answer_with(text, source_ids):
 
 
 class EnglishConsultationTests(unittest.TestCase):
+    def test_everyday_symptoms_also_pause_the_training_session_coach(self):
+        service = CoachService(generator=lambda _: self.fail('Symptom reports must bypass generation'))
+        for text in ('My knee is bothering me when I squat.', 'My knee buckles when I squat.'):
+            result = service.answer(context(), text)
+            self.assertEqual((result['kind'], result['sources']), ('review', []))
+
     def test_clarification_is_a_rule_and_carries_the_previous_question_into_the_curl_answer(self):
         payloads = []
 

@@ -14,6 +14,17 @@ MOVEMENT_NAMES = {
 RISK = re.compile(r'\b(?:pains?|painful|hurts?|hurting|injur(?:y|ies|ed)|swollen|swelling|'
                   r'dizz(?:y|iness)|faint(?:ed|ing)?|chest tightness|numb(?:ness)?|'
                   r'discomfort|sore|soreness|surgery|post[ -]?op)\b')
+BODY_PART = (r'(?:knees?|back|shoulders?|elbows?|wrists?|ankles?|hips?|feet|foot|neck|chest|'
+             r'joints?|muscles?|legs?|arms?|hands?|heels?|calves|calf|hamstrings?)')
+DISCOMFORT = re.compile(
+    r'\b(?:' + BODY_PART + r'\b[^.!?]{0,38}\b(?:bother(?:s|ing|ed)?|acting up|plays? up|'
+    r'feel(?:s)? (?:a (?:bit|little) )?(?:off|weird|wrong|funny|odd|strange|sensitive|unstable|stiff|tight|uncomfortable)|'
+    r"does(?:n't| not) feel right|(?:giving|gives?|gave) (?:me trouble|out|way)|buckl\w+|"
+    r"locking|locks|problems?|issues?|trouble|twinges?|stings?|pinch(?:es|ing)?)"
+    r'|(?:bother(?:s|ing)?|bad|tricky|stiff|weak|swollen|dodgy|sharp|burning|pinch(?:es|ing)?|twinges?|trouble with)\b[^.!?]{0,28}\b'
+    + BODY_PART + r'|uncomfortable|throbbing|tingling|light[ -]?headed|can(?:not|\'t) bear weight)\b')
+NEGATED_BOTHER = re.compile(r"\b(?:my |the )?" + BODY_PART +
+                            r" (?:is not|isn't|are not|aren't) bothering me(?=[.!?,]|$)")
 NEGATED_RISK = re.compile(r"\b(?:no|without|never had|do not have|don't have)\s+"
                           r'(?:any\s+)?(?:pain|discomfort|swelling|soreness)\b')
 MOVEMENT_QUESTION = re.compile(r'\b(?:form|technique|position|posture|movement|'
@@ -46,7 +57,7 @@ def consult(context, message, cards):
     profile = session.get('profileSnapshot') or context.get('profile') or {}
     current = context.get('currentProfile') or {}
     feedback = session.get('feedback') or {}
-    if RISK.search(NEGATED_RISK.sub('', query)) or 'needs_review' in (
+    if RISK.search(NEGATED_RISK.sub('', query)) or DISCOMFORT.search(NEGATED_BOTHER.sub('', query)) or 'needs_review' in (
         current.get('limitations'), profile.get('limitations')
     ) or feedback.get('discomfort') in ('yes', 'unsure'):
         return response(

@@ -45,9 +45,19 @@ h2 { font-size: 1.3rem; line-height: 1.25; margin-bottom: 7px; }
 .welcome-mark span:nth-child(2) { height: 21px; background: var(--lilac); }
 .category { margin-bottom: 7px; font-size: .86rem; color: var(--ice); font-weight: 700; }
 .intro { max-width: 34rem; font-size: 1rem; color: var(--muted); margin-block-end: 21px; }
-.suggestions { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; }
+.suggestions { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 8px; }
 .suggestions button { display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; font-size: .91rem; }
 .suggestions button span { color: var(--ice); }
+.privacy-hint { max-width: 38rem; font-size: .82rem; color: var(--muted); margin: 18px 0 0; }
+.context-line { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 8px; }
+.context-line span { color: #cae4ff; font-size: .8rem; padding: 3px 9px; background: #223550; border-radius: 12px; }
+.feedback { border-top: 1px solid var(--stroke); padding-top: 9px; margin-top: 5px; color: var(--muted); }
+.feedback-row { display: flex; align-items: center; gap: 6px; margin-top: 5px; font-size: .89rem; }
+.feedback-row span { margin-right: auto; }
+.feedback button { font-size: .84rem; min-width: 48px; padding: 6px 9px; }
+.feedback button[aria-pressed="true"] { background: var(--ice); color: #132037; font-weight: 700; }
+.feedback p { font-size: .79rem; margin: 0; }
+.feedback p[role="status"]:not(:empty) { color: var(--ice); margin-top: 6px; }
 .transcript { list-style: none; display: grid; gap: 22px; margin: 0; padding: 0; }
 .turn { display: grid; gap: 10px; }
 .bubble { padding: 13px 15px; border: 1px solid var(--stroke); border-radius: 14px; max-width: min(100%, 620px); }

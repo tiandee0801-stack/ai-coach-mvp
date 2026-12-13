@@ -1,6 +1,30 @@
 {
-  "version": "2026-11-23.1",
+  "version": "2026-12-13.1",
   "cards": [
+    {
+      "id": "mayo-squat-stance",
+      "title": "Mayo Clinic | Squat starting position",
+      "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+      "checkedAt": "2026-12-13",
+      "kind": "external",
+      "english": {
+        "title": "Mayo Clinic | Squat starting position",
+        "version": "mayo-squat-stance-en-v1",
+        "text": "In this bodyweight squat demonstration, the starting stance is a little wider than the shoulders and the toes point forward."
+      }
+    },
+    {
+      "id": "mayo-curl-elbow",
+      "title": "Mayo Clinic | Elbow position in a dumbbell curl",
+      "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675",
+      "checkedAt": "2026-12-13",
+      "kind": "external",
+      "english": {
+        "title": "Mayo Clinic | Elbow position in a dumbbell curl",
+        "version": "mayo-curl-elbow-en-v1",
+        "text": "In the dumbbell biceps curl demonstration, the elbow stays close to the torso as it bends. The arm and elbow do not swing."
+      }
+    },
     {
       "id": "cdc-walking",
       "title": "CDC | Adding physical activity as an adult",

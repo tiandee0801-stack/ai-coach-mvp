@@ -26,10 +26,14 @@
     uncertain: 'Needs more information',
   };
   const errors = {
-    coach_unavailable: 'The local model is unavailable. Your message is still here.',
-    coach_busy: 'The local model is busy. You can retry the same request.',
-    coach_timeout: 'The local model took too long to respond. You can retry the same request.',
-    coach_boundary: 'The response could not be verified. You can retry the same request.',
+    coach_unavailable: 'The local model is unavailable. You can edit your message or try again.',
+    coach_busy: 'The local model is busy. You can edit your message or try again in a moment.',
+    coach_timeout: 'The local model took too long. You can edit your message or try again.',
+    coach_boundary: 'AI Coach could not verify a reply. You can edit your message or try again.',
+    coach_sources: 'AI Coach could not verify the sources for a reply. You can edit your message or try again.',
+    coach_format: 'AI Coach could not prepare a usable reply. You can edit your message or try again.',
+    coach_generation: 'The local model could not reply. You can edit your message or try again.',
+    coach_context: 'This chat has too much context for the local model. Try a shorter question or start a new chat.',
     request_pending: 'The original request is still running. Check for its reply before retrying.',
     stale_revision: 'This chat changed in another tab. The latest saved messages are shown below.',
     idempotency_conflict: 'This request changed while being saved. Check the original reply before retrying.',
@@ -43,9 +47,12 @@
 
   };
 
-  const rejectedInputs = new Set([
+  // These server errors are returned before the turn is saved.
+  const confirmedFailures = new Set([
     'direction_unavailable', 'invalid_field', 'invalid_input', 'invalid_turn_input',
     'unsupported_language', 'language_conflict', 'chat_limit',
+    'coach_unavailable', 'coach_busy', 'coach_timeout', 'coach_boundary', 'coach_sources',
+    'coach_format', 'coach_generation', 'coach_context',
   ]);
 
   function readTab() {
@@ -201,6 +208,72 @@
     directions.forEach((button) => { button.disabled = locked || Boolean(original); });
   }
 
+  function contextLine(state) {
+    const goal = { strength: 'Strength', move: 'Easy movement', mobility: 'Mobility' }[state.goal];
+    const equipment = state.equipment || {};
+    const labels = [
+      goal, { seated: 'Seated only', standing: 'Standing only' }[state.posture],
+      state.smallSpace && 'Small space', state.noFloor && 'No floor work',
+      state.equipmentFree ? 'No equipment' : equipment.band === false ? 'No band' :
+        state.bandStyle === 'loop' ? 'Loop band' : equipment.band && 'Resistance band',
+      equipment.dumbbell && 'Dumbbells', equipment.chair && 'Sturdy chair',
+    ].filter(Boolean);
+    const row = make('div', 'context-line');
+    row.setAttribute('role', 'group');
+    row.setAttribute('aria-label', 'Details used for these options');
+    for (const label of labels) row.append(make('span', '', label));
+    return row;
+  }
+
+  function answerFeedback(chatId, turn) {
+    const group = make('section', 'feedback');
+    group.setAttribute('aria-label', 'Optional answer feedback');
+    group.append(make('p', '', 'Optional · Tap a selection again to remove it.'));
+    const status = make('p');
+    status.setAttribute('role', 'status');
+    const buttons = [];
+    const refresh = () => {
+      for (const { button, key, value } of buttons) {
+        button.setAttribute('aria-pressed', String(turn.feedback?.[key] === value));
+      }
+    };
+    for (const [key, label] of [['helpful', 'Was this helpful?'], ['solved', 'Did this answer your question?']]) {
+      const row = make('div', 'feedback-row');
+      row.setAttribute('role', 'group');
+      row.setAttribute('aria-label', label);
+      row.append(make('span', '', label));
+      for (const value of [true, false]) {
+        const button = make('button', '', value ? 'Yes' : 'No');
+        button.type = 'button';
+        buttons.push({ button, key, value });
+        button.addEventListener('click', async () => {
+          const choice = turn.feedback?.[key] === value ? null : value;
+          buttons.forEach((entry) => { entry.button.disabled = true; });
+          status.textContent = 'Saving…';
+          try {
+            const result = await api('/' + chatId + '/feedback', {
+              method: 'POST', body: { turnId: turn.id, [key]: choice },
+            });
+            turn.feedback = result.feedback;
+            refresh();
+            status.textContent = choice === null ? 'Selection removed.' :
+              choice ? 'Saved with this answer.' : 'Saved. You can tell me what changed or ask a follow-up below.';
+          } catch (error) {
+            status.textContent = error.status === 404 ? 'This answer is no longer available.' :
+              'Could not confirm your feedback. Refresh to check it or try again.';
+          } finally {
+            buttons.forEach((entry) => { entry.button.disabled = false; });
+          }
+        });
+        row.append(button);
+      }
+      group.append(row);
+    }
+    group.append(status);
+    refresh();
+    return group;
+  }
+
   function drawThread() {
     const oldTurnCount = controls.transcript.childElementCount;
     const turns = current?.turns || [];
@@ -223,6 +296,8 @@
       agent.append(make('p', 'bubble-body', reply.text || 'This saved reply could not be displayed.'));
 
       if (index === turns.length - 1 && directions.length) {
+        const line = contextLine(reply.state || {});
+        if (line.childElementCount) agent.append(line);
         const group = make('div', 'direction-group');
         for (const option of directions) {
           if (!option.id || !option.label) continue;
@@ -233,13 +308,24 @@
           group.append(button);
         }
         agent.append(group);
-      } else if (index === turns.length - 1 && reply.kind === 'clarify' && reply.missing?.includes('goal')) {
+      } else if (index === turns.length - 1 && reply.kind === 'clarify') {
         const group = make('div', 'direction-group');
-        const example = make('button', '', 'Show me some options');
-        example.type = 'button';
-        example.dataset.suggestion = 'I’m not sure. Show me options.';
-        group.append(example);
-        agent.append(group);
+        const suggestions = {
+          goal: [['Show me some options', 'I’m not sure. Show me options.'],
+            ['Strength', 'I want to build strength.'], ['Easy movement', 'I just want to get moving.'],
+            ['Mobility', 'I want to practice mobility.']],
+          band_available: [['Yes, I have it', 'I have a resistance band.'], ['No band today', 'I don’t have a band.']],
+          equipment_free: [['Yes, no equipment', 'Yes'], ['Keep my details', 'No']],
+          chair: [['Yes, a sturdy chair without wheels', 'Yes'], ['No', 'No']],
+          exercise_variant: [['Yes, on my knees', 'Yes']],
+        };
+        for (const [label, text] of suggestions[reply.missing?.[0]] || []) {
+          const example = make('button', '', label);
+          example.type = 'button';
+          example.dataset.suggestion = text;
+          group.append(example);
+        }
+        if (group.childElementCount) agent.append(group);
       }
 
       const sources = Array.isArray(reply.sources) ? reply.sources : [];
@@ -268,6 +354,7 @@
         if (reply.knowledgeVersion) detail.append(make('p', '', 'Knowledge version: ' + reply.knowledgeVersion));
         agent.append(detail);
       }
+      if (reply.kind === 'answer' && turn.id) agent.append(answerFeedback(current.id, turn));
       item.append(user, agent);
       controls.transcript.append(item);
       previousDirections = directions;
@@ -431,7 +518,7 @@
         request.rejectedRevision = true;
         saveTab();
         await recover(request);
-      } else if (rejectedInputs.has(error.code)) {
+      } else if (confirmedFailures.has(error.code)) {
         clearRequest(request);
         mark('error', errors[error.code]);
       } else if (error.code === 'not_found') {
@@ -570,7 +657,13 @@
   });
   function useSuggestion(button) {
     if (!button || controls.message.disabled || pending()) return;
-    controls.message.value = button.dataset.suggestion;
+    const suggestion = button.dataset.suggestion;
+    const draft = controls.message.value.trim();
+    if (draft && draft !== suggestion && !window.confirm('Replace your current draft with this example?')) {
+      controls.message.focus();
+      return;
+    }
+    controls.message.value = suggestion;
     controls.message.dispatchEvent(new Event('input'));
     controls.message.focus();
   }

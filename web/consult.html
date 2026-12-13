@@ -27,14 +27,16 @@
     <p class="notice" id="opening" role="status" hidden>Opening your consultation…</p>
     <section class="welcome" id="welcome" aria-labelledby="welcome-title" hidden>
       <div class="welcome-mark" aria-hidden="true"><span></span><span></span><span></span></div>
-      <p class="category">Exercise consultation</p>
-      <h1 id="welcome-title">What would you like to work on?</h1>
-      <p class="intro">Ask an exercise question or talk through where to start. Share your goal, experience, or equipment when it helps.</p>
+      <p class="category">Exercise guidance for adults</p>
+      <h1 id="welcome-title">What fits your workout today?</h1>
+      <p class="intro">Tell me your goal, available space and equipment, or ask about a movement. Pick a starting point and see the source behind it.</p>
       <div class="suggestions" aria-label="Example questions">
         <button type="button" data-suggestion="I’m at home with a resistance band and want to move but don’t know where to start.">I’m not sure where to start <span aria-hidden="true">↗</span></button>
+        <button type="button" data-suggestion="I want to get stronger at home. I have no equipment and no floor space.">I have limited space <span aria-hidden="true">↗</span></button>
+        <button type="button" data-suggestion="How should I position my wrists for a dumbbell biceps curl?">Ask about a dumbbell curl <span aria-hidden="true">↗</span></button>
         <button type="button" data-suggestion="What counts as strength training?">Understand strength training <span aria-hidden="true">↗</span></button>
-        <button type="button" data-suggestion="How should I position my wrists for a dumbbell biceps curl?">Ask about a movement <span aria-hidden="true">↗</span></button>
       </div>
+      <p class="privacy-hint">Chats stay on this local server until you delete them in History. Use the same browser to return. Clearing cookies can leave saved chats inaccessible.</p>
     </section>
 
     <section id="thread" aria-labelledby="thread-title" hidden>
@@ -74,7 +76,7 @@
 
   <dialog id="history-dialog" aria-labelledby="history-title">
     <header class="dialog-header">
-      <div><h2 id="history-title">Consultation history</h2><p>Saved in this browser’s workspace on the local AI Coach server.</p></div>
+      <div><h2 id="history-title">Consultation history</h2><p>This browser’s chats and feedback stay on the local server until deleted. Clearing cookies or letting them expire removes access, but leaves the records on the server.</p></div>
       <form method="dialog"><button class="close-button" aria-label="Close history">×</button></form>
     </header>
     <p id="history-status" role="status"></p>

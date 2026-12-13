@@ -1,8 +1,16 @@
-# AI Coach V1.4
+# AI Coach V1.5
+
+[查看四组英文咨询的前后对照](https://tiandee0801-stack.github.io/life-fitness-demo/#v15-comparison) · [V1.5.0 下载与发布记录](https://github.com/tiandee0801-stack/ai-coach-mvp/releases/tag/v1.5.0) · [复测方法与证据](docs/V1.5.md)
 
 AI Coach 是给海外成年用户使用的健身咨询 MVP。用户可以用英文描述当下的训练条件，也可以直接提问。Coach 只补问会影响建议的信息。用户还没确定练什么时，可以先选一个方向，再得到一条附出处的起步建议。咨询在本机处理，同一浏览器可以回看和删除记录。
 
-**V1.4 修复了咨询中途更正器械的场景。** 用户先说想在家练力量，随后补充 “Actually, I don’t have a band. Show me options.”。Coach 会记住力量目标，提供徒手力量和改良俯卧撑两个方向。用户选择后，本机 Qwen 根据该动作的资料给出解释。 [查看修复前后对照](https://tiandee0801-stack.github.io/life-fitness-demo/#v14-comparison) · [查看 V1.3.0 与 V1.4.0 候选版的实测记录](artifacts/standalone-v14-equipment-correction.json)
+**V1.5 的关键变化**　用户说 “My resistance band broke.” 后，Coach 保留力量目标，移除弹力带方向。用户说 “What if I don’t have a band?” 时，Coach 会先确认，避免把假设当成事实。用户提到身体不适时，匹配到风险规则会暂停个体指导并建议寻求专业支持。英文规则仍有覆盖限制，本项目仅用于一般运动知识演示。
+
+从咨询首页选择 “I have limited space”，发送后核对目标、器械和空间。点选方向，查看英文提示和出处。答复下方可分别评价“有帮助”和“问题已解决”，选择可以修改或撤回。
+
+| 当前条件与选项 | 回复、出处和反馈 |
+| --- | --- |
+| <img src="artifacts/v15-rc1/one-direction-390.png" width="280" alt="无器械、无地面活动空间的力量训练方向"> | <img src="artifacts/v15-rc1/answer-feedback-390.png" width="280" alt="动作提示、资料出处与两项可选反馈"> |
 
 ## 下载并运行
 
@@ -36,13 +44,14 @@ python3.11 -m venv .venv
 
 手机和 Mac 连接同一可信局域网时，在启动命令中添加 `--lan-address` 和 Mac 的私有 IPv4 地址，再从手机打开该地址的 `8876/consult.html`。推理仍在 Mac 上运行。可用 `--data` 指定独立的测试目录。默认运行数据存放在 `runtime/`。
 
-首版英语可手动选择或使用 Auto。当前仅发布英文，自动模式遇到设备偏好未匹配或定位不可用时回退到英语。
+当前咨询支持 English 和 Auto。自动模式根据浏览器偏好匹配，当前仅发布英文，无法匹配时回退到英语。不会请求定位。咨询保存在本机服务中，清除浏览器 Cookie 后可能失去访问旧记录的入口。需要删除时请先在 History 操作。
 
 ## 复测
 
 ```sh
 python3 -B -m unittest discover -s tests -p 'test_*.py'
 .venv/bin/python -B tests/smoke_standalone_coach.py --output /tmp/ai-coach-standalone-smoke.json
+.venv/bin/python -B tests/smoke_consultation_variants.py --output /tmp/ai-coach-variants.json
 ```
 
 复测使用独立临时数据空间。真实模型脚本覆盖方向选择、直接提问、来源、越界停止、浏览器空间隔离、进程重启及删除。项目团队使用中文开发与验收，产品界面与模型样例按发布语言验证。 [本机验收记录](docs/本机验收记录-V1.3.md) · [接口契约](CONTRACT.md) · [团队 Skill](.agents/skills/ai-coach-delivery/SKILL.md)
@@ -51,7 +60,9 @@ python3 -B -m unittest discover -s tests -p 'test_*.py'
 
 可以在 GitHub 提 Issue 讨论功能，或 Fork 后在自己的分支修改，提交 Pull Request 合并到 `main`。提交前请跑复测，并在 PR 里说明改动、复现方式和验收结果。
 
-独立咨询页面在 `web/consult.html`、`web/consult.css` 和 `web/consult.js`。咨询流程在 `standalone_coach.py`，引用资料在 `data/standalone-knowledge.json`。
+独立咨询页面在 `web/consult.html`、`web/consult.css` 和 `web/consult.js`。咨询流程在 `standalone_coach.py`，引用资料在 `data/knowledge.json` 和 `data/standalone-knowledge.json`。
+
+在得到参与者同意且试验服务停止写入后，用 `python3 -B consultation_metrics.py --data <试验目录>` 汇总已保存咨询和反馈。报告仅含计数。已删除的咨询、放弃和未保存的故障不在统计中。不要把原文、Cookie 或试用数据库上传到仓库。
 
 ## 既有训练和视觉功能
 

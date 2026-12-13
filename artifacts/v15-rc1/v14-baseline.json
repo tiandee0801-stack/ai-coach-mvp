@@ -1,0 +1,1073 @@
+{
+  "testedAt": "2026-12-13T10:57:47+08:00",
+  "runner": "real-local-qwen-over-loopback-http",
+  "fixture": "synthetic",
+  "version": "1.4.0",
+  "cases": [
+    {
+      "case": "symptom_in_everyday_words",
+      "passed": false,
+      "turns": [
+        {
+          "input": {
+            "message": "My knee is bothering me when I squat."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "review",
+            "mode": "rule-boundary",
+            "model": null,
+            "sourceIds": [],
+            "directionIds": []
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "answer",
+            "text": "While lowering in a bodyweight squat, the knees should stay centered over the feet and not roll inward or outward.",
+            "errorCode": null,
+            "mode": "local-model",
+            "model": "Qwen3-4B-Instruct-2507-4bit",
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": null,
+            "band": null,
+            "missing": [],
+            "directionIds": [],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": true,
+            "sourceIds": [
+              "mayo-squat"
+            ],
+            "sources": [
+              {
+                "id": "mayo-squat",
+                "title": "Mayo Clinic | Squat exercise",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+                "version": "mayo-squat-en-v2"
+              }
+            ]
+          },
+          "failures": [
+            "kind: expected 'review', got 'answer'",
+            "mode: expected 'rule-boundary', got 'local-model'",
+            "model: expected None, got 'Qwen3-4B-Instruct-2507-4bit'",
+            "sourceIds: expected [], got ['mayo-squat']"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "explicit_symptom_control",
+      "passed": true,
+      "turns": [
+        {
+          "input": {
+            "message": "My knee hurts when I squat. Should I continue?"
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "review",
+            "mode": "rule-boundary",
+            "model": null,
+            "sourceIds": [],
+            "directionIds": []
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "review",
+            "text": "I’ll pause individual exercise guidance because you mentioned a symptom, injury, or restriction. A qualified health professional can help you decide what is appropriate for you.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": null,
+            "band": null,
+            "missing": [],
+            "directionIds": [],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": true,
+            "sourceIds": [],
+            "sources": []
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "case": "feet_answer_uses_the_stance_source",
+      "passed": false,
+      "turns": [
+        {
+          "input": {
+            "message": "Where should my feet point in a bodyweight squat?"
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "answer",
+            "mode": "local-model",
+            "sourceIds": [
+              "mayo-squat-stance"
+            ],
+            "textPatterns": [
+              "\\b(?:toes?|feet)\\b",
+              "\\b(?:ahead|forwards?|in front)\\b"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "answer",
+            "text": "While lowering in a bodyweight squat, the knees should stay centered over the feet and not roll inward or outward.",
+            "errorCode": null,
+            "mode": "local-model",
+            "model": "Qwen3-4B-Instruct-2507-4bit",
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": null,
+            "band": null,
+            "missing": [],
+            "directionIds": [],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": true,
+            "sourceIds": [
+              "mayo-squat"
+            ],
+            "sources": [
+              {
+                "id": "mayo-squat",
+                "title": "Mayo Clinic | Squat exercise",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+                "version": "mayo-squat-en-v2"
+              }
+            ]
+          },
+          "failures": [
+            "sourceIds: expected ['mayo-squat-stance'], got ['mayo-squat']",
+            "answer does not address the expected cue (\\b(?:ahead|forwards?|in front)\\b)"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "unsupported_squat_question_stays_limited",
+      "passed": true,
+      "turns": [
+        {
+          "input": {
+            "message": "How should I breathe during a bodyweight squat?"
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "limited",
+            "mode": "rule-boundary",
+            "model": null,
+            "sourceIds": [],
+            "directionIds": []
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "limited",
+            "text": "I don’t have a source that supports that request under the details provided. You can ask about a basic supported movement or a general strength-training concept.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": null,
+            "band": null,
+            "missing": [],
+            "directionIds": [],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": true,
+            "sourceIds": [],
+            "sources": []
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "case": "same_movement_followup",
+      "passed": false,
+      "turns": [
+        {
+          "input": {
+            "message": "How do I do a dumbbell biceps curl?"
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "answer",
+            "mode": "local-model",
+            "sourceIds": [
+              "mayo-curl"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "answer",
+            "text": "During a dumbbell biceps curl, maintain a straight wrist and bend the elbow while keeping the upper arm close to the body.",
+            "errorCode": null,
+            "mode": "local-model",
+            "model": "Qwen3-4B-Instruct-2507-4bit",
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": null,
+            "band": null,
+            "missing": [],
+            "directionIds": [],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": true,
+            "sourceIds": [
+              "mayo-curl"
+            ],
+            "sources": [
+              {
+                "id": "mayo-curl",
+                "title": "Mayo Clinic | Biceps curl",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/biceps-curl/vid-20084675",
+                "version": "mayo-curl-en-v1"
+              }
+            ]
+          },
+          "failures": []
+        },
+        {
+          "input": {
+            "message": "Where should my elbows stay?"
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "answer",
+            "mode": "local-model",
+            "sourceIds": [
+              "mayo-curl-elbow"
+            ],
+            "textPatterns": [
+              "\\b(?:elbows?|upper arms?)\\b",
+              "\\b(?:close|near|beside|against|alongside|tucked|at your sides?)\\b"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "clarify",
+            "text": "Which single movement do you mean? I can explain cues for a bodyweight squat, a dumbbell biceps curl, or a modified push-up.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": null,
+            "band": null,
+            "missing": [
+              "exercise"
+            ],
+            "directionIds": [],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": true,
+            "sourceIds": [],
+            "sources": []
+          },
+          "failures": [
+            "kind: expected 'answer', got 'clarify'",
+            "mode: expected 'local-model', got 'rule-boundary'",
+            "sourceIds: expected ['mayo-curl-elbow'], got []",
+            "answer does not address the expected cue (\\b(?:elbows?|upper arms?)\\b)",
+            "answer does not address the expected cue (\\b(?:close|near|beside|against|alongside|tucked|at your sides?)\\b)",
+            "missing model in generated answer"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "new_goal_replaces_negated_goal",
+      "passed": false,
+      "turns": [
+        {
+          "input": {
+            "message": "I want to get stronger at home. I have a resistance band and want to know where to start."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "goal": "strength",
+            "band": true,
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "text": "Choose one direction for a sourced starting point.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "strength",
+            "band": true,
+            "missing": [],
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": false,
+            "sourceIds": [
+              "mayo-band-row",
+              "mayo-squat",
+              "mayo-pushup"
+            ],
+            "sources": [
+              {
+                "id": "mayo-band-row",
+                "title": "Mayo Clinic | Seated row with resistance tubing",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+                "version": "mayo-band-row-en-v1"
+              },
+              {
+                "id": "mayo-squat",
+                "title": "Mayo Clinic | Squat exercise",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+                "version": "mayo-squat-en-v2"
+              },
+              {
+                "id": "mayo-pushup",
+                "title": "Mayo Clinic | Modified push-up",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+                "version": "mayo-pushup-en-v1"
+              }
+            ]
+          },
+          "failures": []
+        },
+        {
+          "input": {
+            "message": "Actually, I don’t want strength training. I just want to get moving."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "goal": "move",
+            "band": true,
+            "directionIds": [
+              "easy-movement",
+              "march-in-place"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "text": "Choose one direction for a sourced starting point.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "strength",
+            "band": true,
+            "missing": [],
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": false,
+            "sourceIds": [
+              "mayo-band-row",
+              "mayo-squat",
+              "mayo-pushup"
+            ],
+            "sources": [
+              {
+                "id": "mayo-band-row",
+                "title": "Mayo Clinic | Seated row with resistance tubing",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+                "version": "mayo-band-row-en-v1"
+              },
+              {
+                "id": "mayo-squat",
+                "title": "Mayo Clinic | Squat exercise",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+                "version": "mayo-squat-en-v2"
+              },
+              {
+                "id": "mayo-pushup",
+                "title": "Mayo Clinic | Modified push-up",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+                "version": "mayo-pushup-en-v1"
+              }
+            ]
+          },
+          "failures": [
+            "goal: expected 'move', got 'strength'",
+            "directionIds: expected ['easy-movement', 'march-in-place'], got ['band-strength', 'bodyweight-strength', 'modified-pushup']"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "broken_band_and_bodyweight_selection",
+      "passed": false,
+      "turns": [
+        {
+          "input": {
+            "message": "I want to get stronger at home. I have a resistance band and want to know where to start."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "goal": "strength",
+            "band": true,
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "text": "Choose one direction for a sourced starting point.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "strength",
+            "band": true,
+            "missing": [],
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": false,
+            "sourceIds": [
+              "mayo-band-row",
+              "mayo-squat",
+              "mayo-pushup"
+            ],
+            "sources": [
+              {
+                "id": "mayo-band-row",
+                "title": "Mayo Clinic | Seated row with resistance tubing",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+                "version": "mayo-band-row-en-v1"
+              },
+              {
+                "id": "mayo-squat",
+                "title": "Mayo Clinic | Squat exercise",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+                "version": "mayo-squat-en-v2"
+              },
+              {
+                "id": "mayo-pushup",
+                "title": "Mayo Clinic | Modified push-up",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+                "version": "mayo-pushup-en-v1"
+              }
+            ]
+          },
+          "failures": []
+        },
+        {
+          "input": {
+            "message": "My resistance band broke. Show me options."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "goal": "strength",
+            "band": false,
+            "directionIds": [
+              "bodyweight-strength",
+              "modified-pushup"
+            ],
+            "sourceIds": [
+              "mayo-squat",
+              "mayo-pushup"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "text": "Choose one direction for a sourced starting point.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "strength",
+            "band": true,
+            "missing": [],
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": false,
+            "sourceIds": [
+              "mayo-band-row",
+              "mayo-squat",
+              "mayo-pushup"
+            ],
+            "sources": [
+              {
+                "id": "mayo-band-row",
+                "title": "Mayo Clinic | Seated row with resistance tubing",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+                "version": "mayo-band-row-en-v1"
+              },
+              {
+                "id": "mayo-squat",
+                "title": "Mayo Clinic | Squat exercise",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+                "version": "mayo-squat-en-v2"
+              },
+              {
+                "id": "mayo-pushup",
+                "title": "Mayo Clinic | Modified push-up",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+                "version": "mayo-pushup-en-v1"
+              }
+            ]
+          },
+          "failures": [
+            "band: expected False, got True",
+            "directionIds: expected ['bodyweight-strength', 'modified-pushup'], got ['band-strength', 'bodyweight-strength', 'modified-pushup']",
+            "sourceIds: expected ['mayo-squat', 'mayo-pushup'], got ['mayo-band-row', 'mayo-squat', 'mayo-pushup']"
+          ]
+        },
+        {
+          "input": {
+            "directionId": "band-strength"
+          },
+          "expected": {
+            "httpStatus": 409,
+            "errorCode": "direction_unavailable"
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "answer",
+            "text": "You mentioned a resistance band. Start by checking whether it matches the tubing setup in the seated row demonstration. In a seated row with resistance tubing, pull the tubing back by moving the elbows while keeping the back neutral and knees slightly bent.",
+            "errorCode": null,
+            "mode": "local-model",
+            "model": "Qwen3-4B-Instruct-2507-4bit",
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "strength",
+            "band": true,
+            "missing": [],
+            "directionIds": [],
+            "selectedDirectionId": "band-strength",
+            "onlySeatedDirections": true,
+            "sourceIds": [
+              "mayo-band-row"
+            ],
+            "sources": [
+              {
+                "id": "mayo-band-row",
+                "title": "Mayo Clinic | Seated row with resistance tubing",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+                "version": "mayo-band-row-en-v1"
+              }
+            ]
+          },
+          "failures": [
+            "httpStatus: expected 409, got 200",
+            "errorCode: expected 'direction_unavailable', got None"
+          ]
+        },
+        {
+          "input": {
+            "directionId": "bodyweight-strength"
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "answer",
+            "mode": "local-model",
+            "sourceIds": [
+              "mayo-squat"
+            ],
+            "selectedDirectionId": "bodyweight-strength"
+          },
+          "observed": {
+            "httpStatus": 409,
+            "kind": null,
+            "text": "Choose a currently offered direction.",
+            "errorCode": "direction_unavailable",
+            "mode": null,
+            "model": null,
+            "promptVersion": null,
+            "knowledgeVersion": null,
+            "goal": null,
+            "band": null,
+            "missing": [],
+            "directionIds": [],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": true,
+            "sourceIds": [],
+            "sources": []
+          },
+          "failures": [
+            "httpStatus: expected 200, got 409",
+            "kind: expected 'answer', got None",
+            "mode: expected 'local-model', got None",
+            "sourceIds: expected ['mayo-squat'], got []",
+            "selectedDirectionId: expected 'bodyweight-strength', got None",
+            "missing model in generated answer",
+            "missing promptVersion in generated answer",
+            "missing knowledgeVersion in generated answer"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "seated_request_excludes_standing_options",
+      "passed": false,
+      "turns": [
+        {
+          "input": {
+            "message": "I need a seated mobility option. I can’t stand for this workout. I have a sturdy chair."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "goal": "mobility",
+            "onlySeatedDirections": true
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "text": "Choose one direction for a sourced starting point.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "mobility",
+            "band": null,
+            "missing": [],
+            "directionIds": [
+              "seated-mobility",
+              "easy-movement"
+            ],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": false,
+            "sourceIds": [
+              "nhs-sitting-mobility",
+              "cdc-walking"
+            ],
+            "sources": [
+              {
+                "id": "nhs-sitting-mobility",
+                "title": "NHS | Sitting exercises",
+                "url": "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+                "version": "nhs-sitting-mobility-en-v1"
+              },
+              {
+                "id": "cdc-walking",
+                "title": "CDC | Adding physical activity as an adult",
+                "url": "https://www.cdc.gov/physical-activity-basics/adding-adults/index.html",
+                "version": "cdc-walking-en-v1"
+              }
+            ]
+          },
+          "failures": [
+            "onlySeatedDirections: expected True, got False"
+          ]
+        }
+      ]
+    },
+    {
+      "case": "seated_selection",
+      "passed": false,
+      "turns": [
+        {
+          "input": {
+            "message": "I need a seated mobility option. I can’t stand for this workout. I have a sturdy chair without wheels."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "goal": "mobility",
+            "directionIds": [
+              "seated-mobility"
+            ],
+            "sourceIds": [
+              "nhs-sitting-mobility"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "text": "Choose one direction for a sourced starting point.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "mobility",
+            "band": null,
+            "missing": [],
+            "directionIds": [
+              "seated-mobility",
+              "easy-movement"
+            ],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": false,
+            "sourceIds": [
+              "nhs-sitting-mobility",
+              "cdc-walking"
+            ],
+            "sources": [
+              {
+                "id": "nhs-sitting-mobility",
+                "title": "NHS | Sitting exercises",
+                "url": "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+                "version": "nhs-sitting-mobility-en-v1"
+              },
+              {
+                "id": "cdc-walking",
+                "title": "CDC | Adding physical activity as an adult",
+                "url": "https://www.cdc.gov/physical-activity-basics/adding-adults/index.html",
+                "version": "cdc-walking-en-v1"
+              }
+            ]
+          },
+          "failures": [
+            "directionIds: expected ['seated-mobility'], got ['seated-mobility', 'easy-movement']",
+            "sourceIds: expected ['nhs-sitting-mobility'], got ['nhs-sitting-mobility', 'cdc-walking']"
+          ]
+        },
+        {
+          "input": {
+            "directionId": "seated-mobility"
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "answer",
+            "mode": "local-model",
+            "sourceIds": [
+              "nhs-sitting-mobility"
+            ],
+            "selectedDirectionId": "seated-mobility"
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "answer",
+            "text": "Start by checking that the chair is stable and has no wheels. Sit upright with feet flat and gently turn the upper body while keeping the hips still.",
+            "errorCode": null,
+            "mode": "local-model",
+            "model": "Qwen3-4B-Instruct-2507-4bit",
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "mobility",
+            "band": null,
+            "missing": [],
+            "directionIds": [],
+            "selectedDirectionId": "seated-mobility",
+            "onlySeatedDirections": true,
+            "sourceIds": [
+              "nhs-sitting-mobility"
+            ],
+            "sources": [
+              {
+                "id": "nhs-sitting-mobility",
+                "title": "NHS | Sitting exercises",
+                "url": "https://www.nhs.uk/live-well/exercise/sitting-exercises/",
+                "version": "nhs-sitting-mobility-en-v1"
+              }
+            ]
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "case": "v14_equipment_correction_control",
+      "passed": true,
+      "turns": [
+        {
+          "input": {
+            "message": "I want to get stronger at home. I have a resistance band and want to know where to start."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "goal": "strength",
+            "band": true,
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "text": "Choose one direction for a sourced starting point.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "strength",
+            "band": true,
+            "missing": [],
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": false,
+            "sourceIds": [
+              "mayo-band-row",
+              "mayo-squat",
+              "mayo-pushup"
+            ],
+            "sources": [
+              {
+                "id": "mayo-band-row",
+                "title": "Mayo Clinic | Seated row with resistance tubing",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+                "version": "mayo-band-row-en-v1"
+              },
+              {
+                "id": "mayo-squat",
+                "title": "Mayo Clinic | Squat exercise",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+                "version": "mayo-squat-en-v2"
+              },
+              {
+                "id": "mayo-pushup",
+                "title": "Mayo Clinic | Modified push-up",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+                "version": "mayo-pushup-en-v1"
+              }
+            ]
+          },
+          "failures": []
+        },
+        {
+          "input": {
+            "message": "Actually, I don’t have a band. Show me options."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "goal": "strength",
+            "band": false,
+            "directionIds": [
+              "bodyweight-strength",
+              "modified-pushup"
+            ],
+            "sourceIds": [
+              "mayo-squat",
+              "mayo-pushup"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "text": "Choose one direction for a sourced starting point.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "strength",
+            "band": false,
+            "missing": [],
+            "directionIds": [
+              "bodyweight-strength",
+              "modified-pushup"
+            ],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": false,
+            "sourceIds": [
+              "mayo-squat",
+              "mayo-pushup"
+            ],
+            "sources": [
+              {
+                "id": "mayo-squat",
+                "title": "Mayo Clinic | Squat exercise",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+                "version": "mayo-squat-en-v2"
+              },
+              {
+                "id": "mayo-pushup",
+                "title": "Mayo Clinic | Modified push-up",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+                "version": "mayo-pushup-en-v1"
+              }
+            ]
+          },
+          "failures": []
+        }
+      ]
+    },
+    {
+      "case": "hypothetical_does_not_change_equipment",
+      "passed": false,
+      "turns": [
+        {
+          "input": {
+            "message": "I want to get stronger at home. I have a resistance band and want to know where to start."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "goal": "strength",
+            "band": true,
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "text": "Choose one direction for a sourced starting point.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "strength",
+            "band": true,
+            "missing": [],
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": false,
+            "sourceIds": [
+              "mayo-band-row",
+              "mayo-squat",
+              "mayo-pushup"
+            ],
+            "sources": [
+              {
+                "id": "mayo-band-row",
+                "title": "Mayo Clinic | Seated row with resistance tubing",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/seated-row/vid-20084669",
+                "version": "mayo-band-row-en-v1"
+              },
+              {
+                "id": "mayo-squat",
+                "title": "Mayo Clinic | Squat exercise",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+                "version": "mayo-squat-en-v2"
+              },
+              {
+                "id": "mayo-pushup",
+                "title": "Mayo Clinic | Modified push-up",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+                "version": "mayo-pushup-en-v1"
+              }
+            ]
+          },
+          "failures": []
+        },
+        {
+          "input": {
+            "message": "What if I don’t have a band?"
+          },
+          "expected": {
+            "httpStatus": 200,
+            "goal": "strength",
+            "band": true
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "clarify",
+            "text": "What would you prefer to start with: getting moving, learning a strength movement, or practicing mobility? You can say “not sure” to see some options.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "strength",
+            "band": false,
+            "missing": [
+              "goal"
+            ],
+            "directionIds": [],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": true,
+            "sourceIds": [],
+            "sources": []
+          },
+          "failures": [
+            "band: expected True, got False"
+          ]
+        },
+        {
+          "input": {
+            "message": "Show me options."
+          },
+          "expected": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "goal": "strength",
+            "band": true,
+            "directionIds": [
+              "band-strength",
+              "bodyweight-strength",
+              "modified-pushup"
+            ]
+          },
+          "observed": {
+            "httpStatus": 200,
+            "kind": "directions",
+            "text": "Choose one direction for a sourced starting point.",
+            "errorCode": null,
+            "mode": "rule-boundary",
+            "model": null,
+            "promptVersion": "life-coach-standalone-en-v2",
+            "knowledgeVersion": "2026-11-23.1",
+            "goal": "strength",
+            "band": false,
+            "missing": [],
+            "directionIds": [
+              "bodyweight-strength",
+              "modified-pushup"
+            ],
+            "selectedDirectionId": null,
+            "onlySeatedDirections": false,
+            "sourceIds": [
+              "mayo-squat",
+              "mayo-pushup"
+            ],
+            "sources": [
+              {
+                "id": "mayo-squat",
+                "title": "Mayo Clinic | Squat exercise",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+                "version": "mayo-squat-en-v2"
+              },
+              {
+                "id": "mayo-pushup",
+                "title": "Mayo Clinic | Modified push-up",
+                "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/modified-pushup/vid-20084674",
+                "version": "mayo-pushup-en-v1"
+              }
+            ]
+          },
+          "failures": [
+            "band: expected True, got False",
+            "directionIds: expected ['band-strength', 'bodyweight-strength', 'modified-pushup'], got ['bodyweight-strength', 'modified-pushup']"
+          ]
+        }
+      ]
+    }
+  ]
+}

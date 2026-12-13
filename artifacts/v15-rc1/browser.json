@@ -1,0 +1,210 @@
+{
+  "version": "1.5.0-rc.1",
+  "fixture": "synthetic",
+  "runner": "Chrome via Playwright on desktop",
+  "checks": [
+    {
+      "width": 390,
+      "welcome": {
+        "width": 390,
+        "scroll": 390,
+        "height": 844,
+        "body": 390
+      },
+      "options": {
+        "width": 390,
+        "scroll": 390,
+        "height": 844,
+        "body": 390
+      },
+      "initialExamples": true,
+      "singleDirection": [
+        "bodyweight-strength"
+      ],
+      "chips": "Strength\nNo floor work\nNo equipment"
+    },
+    {
+      "width": 768,
+      "welcome": {
+        "width": 768,
+        "scroll": 768,
+        "height": 844,
+        "body": 768
+      },
+      "options": {
+        "width": 768,
+        "scroll": 768,
+        "height": 844,
+        "body": 768
+      },
+      "initialExamples": true,
+      "singleDirection": [
+        "bodyweight-strength"
+      ],
+      "chips": "Strength\nNo floor work\nNo equipment"
+    },
+    {
+      "width": 1280,
+      "welcome": {
+        "width": 1280,
+        "scroll": 1280,
+        "height": 844,
+        "body": 1280
+      },
+      "options": {
+        "width": 1280,
+        "scroll": 1280,
+        "height": 844,
+        "body": 1280
+      },
+      "initialExamples": true,
+      "singleDirection": [
+        "bodyweight-strength"
+      ],
+      "chips": "Strength\nNo floor work\nNo equipment"
+    },
+    {
+      "width": 1440,
+      "welcome": {
+        "width": 1440,
+        "scroll": 1440,
+        "height": 844,
+        "body": 1440
+      },
+      "options": {
+        "width": 1440,
+        "scroll": 1440,
+        "height": 844,
+        "body": 1440
+      },
+      "initialExamples": true,
+      "singleDirection": [
+        "bodyweight-strength"
+      ],
+      "chips": "Strength\nNo floor work\nNo equipment"
+    },
+    {
+      "englishManual": true,
+      "autoFrenchBrowserFallback": true,
+      "persistedAfterReload": true
+    },
+    {
+      "autoEnglishBrowser": true
+    },
+    {
+      "realLocalQwen": true,
+      "result": {
+        "kind": "answer",
+        "text": "This standing squat uses your body weight and needs no floor work. Watch the knees as the movement begins. While lowering in a bodyweight squat, the knees should stay centered over the feet and not roll inward or outward.",
+        "mode": "local-model",
+        "model": "Qwen3-4B-Instruct-2507-4bit",
+        "sources": [
+          {
+            "id": "mayo-squat",
+            "title": "Mayo Clinic | Squat exercise",
+            "url": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663",
+            "checkedAt": "2026-11-10",
+            "kind": "external",
+            "version": "mayo-squat-en-v2"
+          }
+        ],
+        "state": {
+          "equipment": {
+            "band": false,
+            "dumbbell": false
+          },
+          "equipmentFree": true,
+          "noFloor": true,
+          "goal": "strength",
+          "pending": null,
+          "activeMove": "squat"
+        },
+        "selectedDirectionId": "bodyweight-strength",
+        "locale": "en",
+        "promptVersion": "life-coach-standalone-en-v3",
+        "knowledgeVersion": "2026-12-13.1",
+        "latencyMs": 2296
+      },
+      "sourceURL": "https://www.mayoclinic.org/healthy-lifestyle/fitness/multimedia/squat/vid-20084663"
+    },
+    {
+      "feedbackBoth": true,
+      "changed": true,
+      "removedBoth": true,
+      "reloadedTwice": true,
+      "persisted": {
+        "helpful": null,
+        "solved": true
+      }
+    },
+    {
+      "width": 390,
+      "feedbackGeometry": {
+        "width": 390,
+        "scroll": 390,
+        "height": 844,
+        "body": 390
+      },
+      "feedbackAndComposeClickable": true
+    },
+    {
+      "width": 768,
+      "feedbackGeometry": {
+        "width": 768,
+        "scroll": 768,
+        "height": 844,
+        "body": 768
+      },
+      "feedbackAndComposeClickable": true
+    },
+    {
+      "width": 1280,
+      "feedbackGeometry": {
+        "width": 1280,
+        "scroll": 1280,
+        "height": 844,
+        "body": 1280
+      },
+      "feedbackAndComposeClickable": true
+    },
+    {
+      "width": 1440,
+      "feedbackGeometry": {
+        "width": 1440,
+        "scroll": 1440,
+        "height": 844,
+        "body": 1440
+      },
+      "feedbackAndComposeClickable": true
+    },
+    {
+      "deleteHistory": true,
+      "savedAnswerAndFeedbackUnavailable": true,
+      "deepLinkUnavailable": true
+    },
+    {
+      "goalCorrection": true,
+      "equipmentCorrection": true,
+      "riskStop": true
+    },
+    {
+      "legacyEmptyCoachDirectEntry": true,
+      "studioEmpty": {
+        "width": 390,
+        "scroll": 390,
+        "height": 844,
+        "body": 390
+      },
+      "directDestination": "/consult.html"
+    }
+  ],
+  "problems": [],
+  "unexpectedConsole": [],
+  "expectedConsole": [
+    {
+      "type": "error",
+      "width": 390,
+      "message": "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    }
+  ]
+}
